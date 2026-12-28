@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ms-app-version" content="1.6.0">
+<meta name="ms-app-version" content="1.6.1">
 <meta name="ms-native-version" content="3">
 <script>
 /* Boot-time silent code updater: if a newer index.html was downloaded into
@@ -8600,7 +8600,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
         <p class="field-error" id="errSettings" hidden></p>
         <button type="submit" class="btn-primary">Save settings</button>
       </form>
-      <div class="receipt-actions"><button type="button" class="btn-secondary" data-open-theme>Appearance</button><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
+      <div class="receipt-actions"><button type="button" class="btn-secondary" data-open-theme>Appearance</button><button type="button" class="btn-secondary" data-load-demo>Load demo data</button><button type="button" class="btn-secondary" data-clear-demo>Clear demo data</button><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
   }
   function appendSettingsClassRow() {
     const host = $('#settingsClasses'); if (!host) return;
@@ -8617,6 +8617,106 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     div.innerHTML = `<div class="form-row"><div class="field"><label>Label</label><input data-period-label type="text" maxlength="24" placeholder="New period"></div><div class="field"><label>Type</label><div class="select-wrap"><select data-period-type><option value="period">Period</option><option value="break">Break</option><option value="assembly">Assembly</option></select></div></div></div><div class="form-row"><div class="field"><label>Start</label><input data-period-start type="time" value=""></div><div class="field"><label>End</label><input data-period-end type="time" value=""></div></div><button type="button" class="text-btn" data-remove-period-row>Remove period</button>`;
     host.appendChild(div);
     const label = div.querySelector('[data-period-label]'); if (label) label.focus();
+  }
+  function loadDemoData() {
+    if (!isAdmin()) return;
+    const now = nowISO(); const month = currentMonthKey(); const due = lastDayOfMonthISO(month);
+    if (!Array.isArray(rawData.classes) || !rawData.classes.length) rawData.classes = cloneJson(DEFAULT_CLASSES_FALLBACK);
+    setClasses(rawData.classes);
+    ensurePeriods();
+    const demoStudents = [
+      ['demo-s1', 'Ayesha Khan', 'nursery', 'A', '1', 'Saleem Khan', '03001234501', 'Female'],
+      ['demo-s2', 'Hamza Ali', 'prep', 'A', '2', 'Ali Raza', '03001234502', 'Male'],
+      ['demo-s3', 'Zainab Fatima', 'class-1', 'A', '3', 'Shahid Mahmood', '03001234503', 'Female'],
+      ['demo-s4', 'Bilal Ahmed', 'class-2', 'B', '4', 'Nadeem Ahmed', '03001234504', 'Male'],
+      ['demo-s5', 'Hira Shahid', 'class-3', 'A', '5', 'Shahid Anwar', '03001234505', 'Female'],
+      ['demo-s6', 'Usman Tariq', 'class-4', 'A', '6', 'Tariq Mahmood', '03001234506', 'Male']
+    ];
+    const studentIds = new Set();
+    demoStudents.forEach(([id, name, classId, section, roll, guardian, phone, gender], i) => {
+      if (!CLASS_MAP[classId]) return;
+      const cls = classMeta(classId); const isDemo = true;
+      rawData.students.push({
+        id, isDemo, initials: initialsOf(name), avatar: (i % 6) + 1, name, nameUr: '', gender, dob: `2018-0${(i % 8) + 1}-15`,
+        classId, section, roll, idNo: `ADM-DEMO-${String(i + 1).padStart(4, '0')}`, guardian, guardianUr: '', guardianRelation: 'Father',
+        phone, whatsapp: phone, guardianCnic: '', guardianOccupation: 'Business', guardianOccupationUr: '', address: 'Demo address, Chaman', addressUr: '',
+        birthplace: 'Chaman', birthplaceUr: '', previousClass: '', previousClassUr: '', previousSchool: '', previousSchoolUr: '', caste: '', casteUr: '',
+        photoUrl: '', admission: todayISO(), cardExpiry: addYearsISO(todayISO(), 1), monthlyFee: toNum(cls.fee), fee: toNum(cls.fee),
+        qr: newQrToken(), createdAt: now, updatedAt: now
+      });
+      studentIds.add(id);
+      if (!rawData.feeInvoices.some((inv) => inv && inv.studentId === id && inv.month === month)) {
+        rawData.feeInvoices.push({
+          id: `demo-inv-${id}`, invoiceNo: `INV-DEMO-${i + 1}`, studentId: id, session: SESSION_NAME, month,
+          studentName: name, admissionNo: `ADM-DEMO-${String(i + 1).padStart(4, '0')}`, classId, className: cls.name, section, roll,
+          guardian, guardianPhone: phone, tuitionFee: toNum(cls.fee), discount: 0, fine: 0, dueDate: due, isDemo: true, createdAt: now, updatedAt: now
+        });
+      }
+    });
+    [['demo-st1', 'Demo Teacher', 'Teacher', '03001235001'], ['demo-st2', 'Demo Accountant', 'Accountant', '03001235002']].forEach(([id, name, role, phone], i) => {
+      if (rawStaffList().some((s) => s.id === id)) return;
+      rawData.staff.push({ id, staffNo: `EMP-DEMO-${i + 1}`, name, nameUr: '', role, roleUr: '', gender: i === 0 ? 'Female' : 'Male', status: 'active', isTeacher: i === 0, homeroomClassId: i === 0 ? 'nursery' : '', homeroomSection: i === 0 ? 'A' : '', joiningDate: todayISO(), salary: i === 0 ? 45000 : 35000, phone, email: '', cnic: '', qualification: 'B.A', qualificationUr: '', address: '', addressUr: '', photoUrl: '', isDemo: true, createdAt: now, updatedAt: now });
+    });
+    demoStudents.forEach(([id]) => {
+      if (!studentIds.has(id)) return;
+      if (!rawData.studentAttendance.some((r) => r && r.studentId === id && String(r.date || '').slice(0, 10) === todayISO())) {
+        const rec = getStudent(id);
+        rawData.studentAttendance.push({ id: `att-demo-${id}`, date: todayISO(), studentId: id, classId: rec ? rec.classId : '', section: rec ? rec.section : '', status: 'present', isDemo: true, createdAt: now, updatedAt: now });
+      }
+    });
+    ['demo-st1', 'demo-st2'].forEach((id) => {
+      if (!rawData.staffAttendance.some((r) => r && r.staffId === id && String(r.date || '').slice(0, 10) === todayISO())) {
+        rawData.staffAttendance.push({ id: `satt-demo-${id}`, date: todayISO(), staffId: id, status: 'present', isDemo: true, createdAt: now, updatedAt: now });
+      }
+    });
+    rebuildDerivedData();
+    saveCurrentDatasets(['classes', 'periods', 'students', 'feeInvoices', 'staff', 'studentAttendance', 'staffAttendance'], 'Demo data loaded');
+    closeSheet(); renderAll();
+    showToast('Demo data loaded. Demo records are tagged and can be cleared in Settings.');
+  }
+  function clearDemoData() {
+    if (!isAdmin()) return;
+    const keysToFilter = ['students', 'feeInvoices', 'feePayments', 'studentAttendance', 'staffAttendance', 'staff', 'timetable', 'exams', 'examMarks', 'examPositions', 'libraryBooks', 'libraryLoans', 'certificates', 'guardianMessages', 'salaryPayments', 'accountLedger'];
+    const collectionFor = { students: 'students', feeInvoices: 'feeInvoices', feePayments: 'feePayments', studentAttendance: 'attendanceRegisters', staffAttendance: 'staffAttendance', staff: 'staff', timetable: 'timetables', exams: 'exams', examMarks: 'examMarks', examPositions: 'examPositions', libraryBooks: 'libraryBooks', libraryLoans: 'libraryLoans', certificates: 'certificates', guardianMessages: 'guardianMessages', salaryPayments: 'salaryPayments', accountLedger: 'accountLedger' };
+    const affectedStudentAtt = new Set(); const affectedStaffAtt = new Set();
+    (rawData.studentAttendance || []).forEach((r) => { if (r && r.isDemo === true && r.date && r.classId && r.section) affectedStudentAtt.add([String(r.date).slice(0, 10), r.classId, r.section].join('|')); });
+    (rawData.staffAttendance || []).forEach((r) => { if (r && r.isDemo === true && r.date) affectedStaffAtt.add(String(r.date).slice(0, 10)); });
+    let removed = 0;
+    keysToFilter.forEach((key) => {
+      rawData[key] = (rawData[key] || []).filter((r) => {
+        if (r && r.isDemo === true) {
+          removed++;
+          if (key === 'studentAttendance' || key === 'staffAttendance') {
+            // Registers are rebuilt from remaining records below; no per-row tombstone needed.
+          } else if (key === 'timetable') {
+            // handled by group synchronization below
+          } else if (key !== 'students') {
+            stageV2Delete(collectionFor[key], r.id);
+          } else {
+            stageV2Delete('students', r.id); stageV2Delete('studentsPublic', r.id); stageV2Delete('enrollments', SESSION_NAME + '_' + r.id);
+          }
+        }
+        return !(r && r.isDemo === true);
+      });
+    });
+    const anyDemoStudents = (rawData.students || []).some((s) => s && s.isDemo === true);
+    if (!anyDemoStudents) {
+      Object.values(cloud.v2.students || {}).forEach((doc) => { if (doc && doc.isDemo === true) stageV2Delete('students', doc.id); });
+      Object.values(cloud.v2.staff || {}).forEach((doc) => { if (doc && doc.isDemo === true) stageV2Delete('staff', doc.id); });
+    }
+    affectedStudentAtt.forEach((key) => {
+      const [date, classId, section] = key.split('|');
+      const still = (rawData.studentAttendance || []).some((r) => r && String(r.date || '').slice(0, 10) === date && r.classId === classId && r.section === section);
+      if (!still) stageV2Delete('attendanceRegisters', SESSION_NAME + '_' + date + '_' + classId + '_' + section);
+    });
+    affectedStaffAtt.forEach((date) => {
+      const still = (rawData.staffAttendance || []).some((r) => r && String(r.date || '').slice(0, 10) === date);
+      if (!still) stageV2Delete('staffAttendance', SESSION_NAME + '_' + date);
+    });
+    saveCurrentDatasets(['students', 'feeInvoices', 'feePayments', 'studentAttendance', 'staffAttendance', 'staff', 'timetable', 'exams', 'examMarks', 'examPositions', 'libraryBooks', 'libraryLoans', 'certificates', 'guardianMessages', 'salaryPayments', 'accountLedger'], 'Demo data cleared');
+    rebuildDerivedData();
+    closeSheet(); renderAll();
+    showToast(removed ? 'Demo data cleared. Real records were kept.' : 'No demo records were found.');
   }
   function saveSettingsForm(form) {
     if (!isAdmin()) return;
@@ -8896,6 +8996,8 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const removePeriodRow = target.closest('[data-remove-period-row]');
     if (removePeriodRow) { const row = removePeriodRow.closest('[data-period-row]'); if (row) row.remove(); return; }
     if (target.closest('[data-open-theme]')) { openThemeSheet(); return; }
+    if (target.closest('[data-load-demo]')) { loadDemoData(); return; }
+    if (target.closest('[data-clear-demo]')) { clearDemoData(); return; }
 
     const attClassChip = target.closest('[data-att-class]');
     if (attClassChip) { state.attClass = attClassChip.dataset.attClass; syncAttendanceChips(); renderAttendance(); renderAttendanceMonthly(); return; }
