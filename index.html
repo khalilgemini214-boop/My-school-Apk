@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ms-app-version" content="1.6.3">
+<meta name="ms-app-version" content="1.6.4">
 <meta name="ms-native-version" content="3">
 <script>
 /* Boot-time silent code updater: if a newer index.html was downloaded into
@@ -2090,8 +2090,9 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
 
           <p class="auth-help">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-            <span>No sign-up here — new accounts are created by your school’s Super Admin.</span>
+            <span>New school? Create an account for your school here. Existing staff accounts are created by your school’s Super Admin.</span>
           </p>
+          <button type="button" class="auth-update-link" id="registerBtn" style="margin-bottom:4px">Create a school account</button>
           <button type="button" class="auth-update-link" data-check-update>Check for updates</button>
         </div>
 
@@ -4041,6 +4042,99 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     }
   }
 
+  function openRegisterSheet() {
+    openSheet('register', `
+      <div class="sheet-head">
+        <div><p class="sheet-kicker">New school</p><h2 class="sheet-title" id="sheetTitle">Create a school account</h2></div>
+        <button type="button" class="sheet-close" data-sheet-close aria-label="Close registration">${ICONS.x}</button>
+      </div>
+      <p class="sheet-sub">This creates a new school workspace and a Super Admin sign-in for you. It needs internet access.</p>
+      <form class="form" id="registerForm" novalidate>
+        <div class="field"><label for="regName">Your full name</label><input id="regName" name="ownerName" type="text" maxlength="60" autocomplete="name"></div>
+        <div class="field"><label for="regEmail">Email</label><input id="regEmail" name="email" type="email" maxlength="100" autocomplete="email" spellcheck="false"></div>
+        <div class="field"><label for="regPassword">Password</label><input id="regPassword" name="password" type="password" maxlength="80" autocomplete="new-password"></div>
+        <p class="form-note">Use at least 8 characters. You will sign in with this email and password.</p>
+        <div class="field"><label for="regSchool">School name (English)</label><input id="regSchool" name="schoolName" type="text" maxlength="80" autocomplete="organization"></div>
+        <div class="field"><label for="regCampus">Campus name</label><input id="regCampus" name="campusName" type="text" maxlength="50" autocomplete="off" value="Main Campus"></div>
+        <p class="field-error" id="errRegister" hidden></p>
+        <button type="submit" class="btn-primary" id="registerSubmit">Create school account</button>
+      </form>`);
+  }
+  function registrationSlug(name) {
+    let slug = String(name || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 38);
+    if (!slug) slug = 'school';
+    return slug;
+  }
+  async function submitRegister(form) {
+    if (authFlowBusy) return;
+    const val = (n) => String((form.elements[n] && form.elements[n].value) || '').trim();
+    const ownerName = val('ownerName'); const email = val('email'); const password = form.elements.password.value || '';
+    const schoolName = val('schoolName'); const campusName = val('campusName') || 'Main Campus';
+    const err = $('#errRegister'); const fail = (msg) => { if (err) { err.textContent = msg; err.hidden = false; } };
+    if (!ownerName) { fail('Enter your full name.'); return; }
+    if (!validEmail(email)) { fail('Enter a valid email address.'); return; }
+    if (password.length < 8) { fail('Password must be at least 8 characters.'); return; }
+    if (!schoolName) { fail('Enter the school name.'); return; }
+    if (navigator.onLine === false) { fail('Registration needs an internet connection.'); return; }
+    authFlowBusy = true;
+    const btn = $('#registerSubmit'); if (btn) { btn.disabled = true; btn.textContent = 'Creating your school…'; }
+    if (err) err.hidden = true;
+    let createdUid = '';
+    try {
+      const sdk = fb(); const auth = cloud.auth || sdk.getAuth(cloud.app); const db = cloud.db;
+      if (!auth || !db) throw new Error('Secure sign-in is still starting. Try again in a moment.');
+      const cred = await sdk.createUserWithEmailAndPassword(auth, email, password);
+      if (!cred || !cred.user) throw new Error('Could not create the account.');
+      createdUid = cred.user.uid;
+      const now = nowISO();
+      const userRef = sdk.doc(db, 'users', createdUid);
+      await sdk.setDoc(userRef, { uid: createdUid, email, name: ownerName, role: 'Super Admin', active: true, onboarding: true, pendingSchoolId: '', pendingCampusId: '', createdAt: now, updatedAt: now });
+      const base = registrationSlug(schoolName); let schoolId = '';
+      for (let n = 1; n <= 50; n++) {
+        const candidate = n === 1 ? base : `${base.slice(0, 36)}-${n}`;
+        try {
+          const snap = await sdk.getDocFromServer(sdk.doc(db, 'schools', candidate));
+          if (!snap.exists()) { schoolId = candidate; break; }
+        } catch (eCheck) { schoolId = candidate; break; }
+      }
+      if (!schoolId) throw new Error('Could not find an unused school ID. Try a different school name.');
+      const campusId = 'main';
+      await sdk.updateDoc(userRef, { pendingSchoolId: schoolId, pendingCampusId: campusId, updatedAt: now });
+      const classes = cloneJson(DEFAULT_CLASSES_FALLBACK).map((c) => ({ id: c.id, name: c.name, sections: c.sections.slice(), monthlyFee: toNum(c.fee), fee: toNum(c.fee) }));
+      const periods = cloneJson(DEFAULT_PERIODS);
+      const settings = { nameEn: schoolName, nameUr: '', campusName, address: '', phone1: '', phone2: '', principalName: ownerName, directorName: '', subjects: ['English', 'Urdu', 'Mathematics', 'Islamiat', 'Science', 'Social Studies'], weeklyOffDay: null };
+      const empty = (v) => JSON.stringify(v);
+      const payloads = [
+        ['settings', settings], ['classes', classes], ['periods', periods], ['students', []], ['staff', []], ['feeInvoices', []], ['feePayments', []],
+        ['salaryPayments', []], ['accountLedger', []], ['studentAttendance', []], ['staffAttendance', []], ['timetable', []], ['exams', []], ['examMarks', []],
+        ['libraryBooks', []], ['libraryLoans', []], ['certificates', []], ['demo', { loaded: false, snapshot: null }],
+        ['staffDirectory', []], ['studentsPublic', []], ['classesPublic', classes.map((c) => ({ id: c.id, name: c.name, sections: c.sections.slice() }))], ['demoPublic', { loaded: false, snapshot: null }]
+      ];
+      const batch = sdk.writeBatch(db);
+      batch.set(sdk.doc(db, 'schools', schoolId), { name: schoolName, nameUr: '', address: '', phone1: '', phone2: '', principalName: ownerName, directorName: '', createdAt: now, updatedAt: now, createdBy: createdUid });
+      batch.set(sdk.doc(db, 'schools', schoolId, 'campuses', campusId), { schoolId, campusId, name: campusName, address: '', phone1: '', phone2: '', principalName: ownerName, directorName: '', createdAt: now, updatedAt: now, createdBy: createdUid });
+      payloads.forEach(([key, value]) => {
+        batch.set(sdk.doc(db, 'schools', schoolId, 'campuses', campusId, 'datasets', key), { schoolId, campusId, datasetId: key, dataJson: empty(value), revision: 1, updatedAt: now, updatedBy: createdUid, updatedByName: ownerName, lastActionAt: now, lastActionSummary: 'School registration setup' });
+      });
+      await batch.commit();
+      await sdk.updateDoc(userRef, { onboarding: false, schoolId, campusId, schoolName, campusName, name: ownerName, pendingSchoolId: schoolId, pendingCampusId: campusId, updatedAt: now });
+      try { localStorage.removeItem('myschool_update_bundle_v1'); } catch (e2) { /* ignore */ }
+      authFlowBusy = false;
+      closeSheet();
+      showAuthLogin({ prefillEmail: email, notice: `School created: ${schoolName}. Signing you in…` });
+      showToast('School created. Opening your workspace…');
+      setTimeout(() => { try { location.reload(); } catch (e3) { /* ignore */ } }, 900);
+    } catch (e) {
+      try { if (cloud.auth && cloud.auth.currentUser && createdUid) await fb().signOut(cloud.auth); } catch (e2) { /* ignore */ }
+      authFlowBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = 'Create school account'; }
+      let msg = (e && e.message) || 'Registration failed.';
+      if (/email-already-in-use/i.test(msg)) msg = 'That email already has an account. Sign in instead.';
+      else if (/weak-password/i.test(msg)) msg = 'Password must be at least 8 characters.';
+      else if (/invalid-email/i.test(msg)) msg = 'Enter a valid email address.';
+      fail(msg);
+    }
+  }
   async function initFirebase() {
     try {
       const sdk = fb();
@@ -4509,8 +4603,8 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const sdk = fb();
     const admin = isAdminRole(profile.role);
     const keys = admin
-      ? ['settings', 'classes', 'students', 'staff', 'feeInvoices', 'feePayments', 'studentAttendance', 'staffAttendance']
-      : ['settings', 'classesPublic', 'studentsPublic', 'staffDirectory', 'studentAttendance'];
+      ? ['settings', 'classes', 'periods', 'students', 'staff', 'feeInvoices', 'feePayments', 'studentAttendance', 'staffAttendance', 'timetable', 'exams', 'examMarks', 'examPositions', 'salaryPayments', 'accountLedger', 'libraryBooks', 'libraryLoans', 'certificates', 'guardianMessages']
+      : ['settings', 'classesPublic', 'periods', 'studentsPublic', 'staffDirectory', 'studentAttendance', 'timetable', 'exams', 'examMarks', 'libraryBooks', 'libraryLoans', 'guardianMessages'];
     const results = await Promise.allSettled(keys.map(async (key) => {
       const snap = await sdk.getDocFromServer(v2DocRef(sdk, ws, 'datasets', key));
       if (!snap.exists()) return null;
@@ -4606,6 +4700,24 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       if (scope) return;
       put('staffAttendance', SESSION_NAME + '_' + g.date, { date: g.date, sessionId: SESSION_NAME, statuses: g.statuses, isDemo: g.isDemo });
     });
+    (Array.isArray(raw.periods) ? raw.periods : []).forEach((p, i) => { if (p && p.id) put('periods', p.id, Object.assign({ order: i }, p)); });
+    (Array.isArray(raw.salaryPayments) ? raw.salaryPayments : []).forEach((x) => { if (x && x.id) put('salaryPayments', x.id, x); });
+    (Array.isArray(raw.accountLedger) ? raw.accountLedger : []).forEach((x) => { if (x && x.id) put('accountLedger', x.id, x); });
+    (Array.isArray(raw.exams) ? raw.exams : []).forEach((x) => { if (x && x.id) put('exams', x.id, x); });
+    (Array.isArray(raw.examMarks) ? raw.examMarks : []).forEach((x) => { if (x && x.id) put('examMarks', x.id, x); });
+    (Array.isArray(raw.examPositions) ? raw.examPositions : []).forEach((x) => { if (x && x.id) put('examPositions', x.id, x); });
+    (Array.isArray(raw.guardianMessages) ? raw.guardianMessages : []).forEach((x) => { if (x && x.id) put('guardianMessages', x.id, x); });
+    (Array.isArray(raw.libraryBooks) ? raw.libraryBooks : []).forEach((x) => { if (x && x.id) put('libraryBooks', x.id, x); });
+    (Array.isArray(raw.libraryLoans) ? raw.libraryLoans : []).forEach((x) => { if (x && x.id) put('libraryLoans', x.id, x); });
+    (Array.isArray(raw.certificates) ? raw.certificates : []).forEach((x) => { if (x && x.id) put('certificates', x.id, x); });
+    const ttGroups = {};
+    (Array.isArray(raw.timetable) ? raw.timetable : []).forEach((e) => {
+      if (!e || !e.classId || !e.section) return;
+      const key = String(e.classId) + '|' + String(e.section);
+      if (!ttGroups[key]) ttGroups[key] = { classId: String(e.classId), section: String(e.section), entries: [] };
+      ttGroups[key].entries.push(cloneJson(e));
+    });
+    Object.values(ttGroups).forEach((g) => { const id = SESSION_NAME + '_' + g.classId + '_' + g.section; put('timetables', id, { sessionId: SESSION_NAME, classId: g.classId, section: g.section, classSection: g.classId + '|' + g.section, entries: g.entries }); });
     return { maps, ops };
   }
 
@@ -8976,6 +9088,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (target.closest('[data-sheet-close]')) { closeSheet(); return; }
 
     if (target.closest('#authThemeBtn')) { openThemeSheet(); return; }
+    if (target.closest('#registerBtn')) { openRegisterSheet(); return; }
     if (target.closest('#accountBtn')) { openAccountSheet(); return; }
     if (target.closest('[data-signout]')) { signOutNow(); return; }
     const wsPick = target.closest('[data-workspace-pick]');
@@ -9412,6 +9525,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     else if (form.id === 'adjustmentForm') { event.preventDefault(); saveAdjustmentForm(form); }
     else if (form.id === 'salaryForm') { event.preventDefault(); saveSalaryForm(form); }
     else if (form.id === 'settingsForm') { event.preventDefault(); saveSettingsForm(form); }
+    else if (form.id === 'registerForm') { event.preventDefault(); submitRegister(form); }
   });
 
   /* ---------- Keyboard: Esc + focus trap inside the sheet ---------- */
