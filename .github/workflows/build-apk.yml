@@ -1,0 +1,64 @@
+name: Build MySchool APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read app version
+        id: ver
+        run: |
+          V=$(sed -n 's/.*name="ms-app-version" content="\([^"]*\)".*/\1/p' index.html | head -1)
+          N=$(sed -n 's/.*name="ms-native-version" content="\([^"]*\)".*/\1/p' index.html | head -1)
+          echo "version=${V:-1.0.0}" >> "$GITHUB_OUTPUT"
+          echo "native=${N:-1}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Copy web app into the APK
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp index.html android/app/src/main/assets/index.html
+
+      - name: Build release APK
+        run: |
+          gradle -p android assembleRelease --no-daemon \
+            -PappVersionName="${{ steps.ver.outputs.version }}" \
+            -PappVersionCode="${{ github.run_number }}"
+
+      - name: Prepare APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk myschool.apk
+
+      - name: Upload to Actions artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: myschool-apk-v${{ steps.ver.outputs.version }}
+          path: myschool.apk
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.ver.outputs.version }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "MySchool v${{ steps.ver.outputs.version }}" \
+              --notes "Auto-built from main. Native shell version: ${{ steps.ver.outputs.native }}" --latest
+          fi
+          gh release upload "$TAG" myschool.apk --clobber
+          gh release edit "$TAG" --latest

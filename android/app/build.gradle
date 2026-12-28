@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+def appVersionName = project.findProperty('appVersionName') ?: '1.0.0'
+def appVersionCode = (project.findProperty('appVersionCode') ?: '1').toInteger()
+
+android {
+    namespace 'com.myschool.mobile'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.myschool.mobile'
+        minSdk 24
+        targetSdk 34
+        versionCode appVersionCode
+        versionName appVersionName
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('../keystore/myschool.keystore')
+            storePassword 'myschool123'
+            keyAlias 'myschool'
+            keyPassword 'myschool123'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
