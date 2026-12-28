@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ms-app-version" content="1.6.4">
+<meta name="ms-app-version" content="1.6.5">
 <meta name="ms-native-version" content="3">
 <script>
 /* Boot-time silent code updater: if a newer index.html was downloaded into
@@ -3242,6 +3242,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     attDate: '',
     attView: 'daily',
     attMonth: '',
+    libraryQuery: '',
     activityOpen: false,
     readNotifs: new Set()
   };
@@ -3425,16 +3426,35 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     try {
       const blob = await prepareSquarePhoto(file, 320);
       if (blob.size > 300 * 1024) throw new Error('That photo is too large after resizing. Try a simpler image.');
-      const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('That photo could not be read.'));
-        reader.readAsDataURL(blob);
-      });
-      if (hidden) hidden.value = dataUrl;
-      if (preview) preview.innerHTML = `<img class="avatar-img" src="${esc(dataUrl)}" alt="">`;
+      let finalUrl = '';
+      if (prefix === 'logo') {
+        try {
+          if (navigator.onLine === false) throw new Error('offline');
+          const user = cloud.auth && cloud.auth.currentUser;
+          const token = user && user.getIdToken ? await user.getIdToken() : '';
+          const fd = new FormData();
+          fd.append('file', blob, 'logo.jpg');
+          fd.append('schoolId', (cloud.workspace && cloud.workspace.schoolId) || '');
+          fd.append('campusId', (cloud.workspace && cloud.workspace.campusId) || '');
+          const res = await fetch(cloudWorkerUrl() + '/api/upload/logo', { method: 'POST', headers: token ? { Authorization: 'Bearer ' + token } : {}, body: fd });
+          let data = null; try { data = await res.json(); } catch (errJson) { data = null; }
+          if (res.ok && data && data.url) finalUrl = String(data.url);
+        } catch (errLogo) { finalUrl = ''; }
+      }
+      let dataUrl = '';
+      if (!finalUrl) {
+        dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('That photo could not be read.'));
+          reader.readAsDataURL(blob);
+        });
+        finalUrl = dataUrl;
+      }
+      if (hidden) hidden.value = finalUrl;
+      if (preview) preview.innerHTML = `<img class="avatar-img" src="${esc(finalUrl)}" alt="">`;
       if (remove) remove.hidden = false;
-      showToast('Photo added.');
+      showToast(prefix === 'logo' && /^https?:\/\//i.test(finalUrl) ? 'Logo uploaded to cloud storage.' : 'Photo added.');
     } catch (err) {
       showToast(err && err.message ? err.message : 'That photo could not be added.');
     } finally { if (input) input.disabled = false; }
@@ -8475,12 +8495,22 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   /* ---------- Library ---------- */
   function libraryActiveLoans(bookId) { return (rawData.libraryLoans || []).filter((l) => l && l.bookId === bookId && !l.returnedOn); }
   function openLibrarySheet() {
-    const books = rawData.libraryBooks || []; const loans = rawData.libraryLoans || [];
+    const allBooks = rawData.libraryBooks || []; const allLoans = rawData.libraryLoans || [];
+    const q = normalizeSearch(state.libraryQuery || '');
+    const qTokens = q.split(' ').filter(Boolean);
+    const books = allBooks.filter((b) => { if (!qTokens.length) return true; const hay = normalizeSearch([b.title, b.author, b.category, b.isbn, b.shelf].join(' ')); return qTokens.every((tok) => hay.includes(tok)); });
+    const loans = allLoans.filter((l) => {
+      if (!qTokens.length) return true;
+      const book = allBooks.find((b) => b.id === l.bookId);
+      const hay = normalizeSearch([l.borrowerName, l.borrowerRef, book ? book.title : ''].join(' '));
+      return qTokens.every((tok) => hay.includes(tok));
+    });
     openSheet('library', `
       <div class="sheet-head">
         <div><p class="sheet-kicker">Library</p><h2 class="sheet-title" id="sheetTitle">Library</h2><p class="sheet-sub">${books.length} title${books.length === 1 ? '' : 's'} · ${loans.filter((l) => l && !l.returnedOn).length} active loan${loans.filter((l) => l && !l.returnedOn).length === 1 ? '' : 's'}</p></div>
         <button type="button" class="sheet-close" data-sheet-close aria-label="Close library">${ICONS.x}</button>
       </div>
+      <div class="search-wrap" style="margin-bottom:8px"><input type="search" class="student-search" id="librarySearch" placeholder="Search books or borrowers…" value="${esc(state.libraryQuery || '')}" autocomplete="off" spellcheck="false"></div>
       <div class="profile-action-row" style="grid-template-columns:1fr 1fr;margin-bottom:10px"><button type="button" class="btn-primary btn-compact" data-book-add>${ICONS.plus} Add book</button><button type="button" class="btn-secondary btn-compact" data-loan-add>Issue book</button></div>
       <h3 style="margin:8px 0 6px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Catalogue</h3>
       ${books.length ? `<div class="card student-list-card"><div class="student-list">${books.map((b) => { const active = libraryActiveLoans(b.id).length; const available = Math.max(0, toNum(b.copiesTotal) - active); return `<div class="student-row"><span class="student-avatar tile-info">${esc(initialsOf(b.title || 'BK'))}</span><span class="student-info"><span class="student-name">${esc(b.title || '')}</span><span class="student-meta">${esc(b.author || '')} · ${esc(b.category || '')} · ${esc(b.shelf || '')}</span><span class="student-meta">${available} available · ${active} on loan</span></span><span class="fee-amount-col"><span class="chip ${available > 0 ? 'chip-good' : 'chip-neutral'}">${available}/${toNum(b.copiesTotal)}</span><button type="button" class="text-btn" data-book-edit="${esc(b.id)}">Edit</button><button type="button" class="text-btn" data-book-delete-row="${esc(b.id)}">Delete</button></span></div>`; }).join('')}</div></div>` : '<p class="mini-empty">No books yet.</p>'}
@@ -9447,6 +9477,11 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (t.id === 'msgTemplate') {
       const s = getStudent(t.dataset.student || ''); const textEl = $('#msgText');
       if (s && textEl) textEl.value = t.value === 'custom' ? '' : guardianMessageBody(t.value, s);
+      return;
+    }
+    if (t.id === 'librarySearch') {
+      state.libraryQuery = String(t.value || '');
+      openLibrarySheet();
       return;
     }
     if (t.id === 'stClass') {
