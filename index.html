@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ms-app-version" content="1.5.0">
+<meta name="ms-app-version" content="1.6.0">
 <meta name="ms-native-version" content="3">
 <script>
 /* Boot-time silent code updater: if a newer index.html was downloaded into
@@ -473,6 +473,7 @@ html[data-theme="midnight"] .showcase h1 span {
   box-shadow: var(--logo-shadow);
 }
 .brand-mark svg { width: 26px; height: 26px; }
+.brand-mark img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 .brand-mark .logo-sun { fill: var(--logo-sun); }
 .brand-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .brand-copy strong {
@@ -1364,6 +1365,7 @@ html[data-theme="midnight"] .decor-midnight { display: block; }
 .idcard-qr { width: 58px; height: 58px; flex: none; display: grid; place-items: center; padding: 3px; border-radius: 8px; background: #fff; }
 .idcard-qr svg { width: 100%; height: 100%; }
 .idcard-foot { margin-top: 8px; text-align: center; font: 600 8px/1.3 Arial, sans-serif; color: #6b7a9a; }
+.report-preview { margin-top: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow-x: auto; }
 .btn-danger-ghost {
   display: flex; align-items: center; justify-content: center; gap: 7px;
   width: 100%; height: 42px;
@@ -2269,6 +2271,19 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
         </section>
 
         <!-- Attendance trend -->
+        <section class="card" id="dashFinanceCard" aria-label="Finance this month" data-admin-only style="margin-bottom:14px;padding:14px">
+          <div class="card-head" style="margin-bottom:8px">
+            <div><h2 class="card-title">Finance · <span id="dashFinanceMonth">—</span></h2><p class="card-sub" id="dashFinanceSub">Collected, expenses and salary this month</p></div>
+            <button type="button" class="btn-secondary btn-compact" data-module="accounts">Open</button>
+          </div>
+          <div class="kpi-grid" style="grid-template-columns:1fr 1fr;gap:8px">
+            <div class="kpi-card" style="padding:10px;border:0;background:var(--surface-2)"><p class="kpi-label">Collected</p><p class="kpi-value" style="font-size:17px" id="dashFinCollected">—</p></div>
+            <div class="kpi-card" style="padding:10px;border:0;background:var(--surface-2)"><p class="kpi-label">Expenses</p><p class="kpi-value" style="font-size:17px" id="dashFinExpenses">—</p></div>
+            <div class="kpi-card" style="padding:10px;border:0;background:var(--surface-2)"><p class="kpi-label">Salaries</p><p class="kpi-value" style="font-size:17px" id="dashFinSalaries">—</p></div>
+            <div class="kpi-card" style="padding:10px;border:0;background:var(--surface-2)"><p class="kpi-label">Net</p><p class="kpi-value" style="font-size:17px" id="dashFinNet">—</p></div>
+          </div>
+        </section>
+
         <section class="card chart-card att-card" aria-labelledby="attTitle">
           <div class="card-head">
             <div>
@@ -3159,6 +3174,8 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     { min: 90, label: 'A+' }, { min: 80, label: 'A' }, { min: 70, label: 'B' }, { min: 60, label: 'C' },
     { min: 50, label: 'D' }, { min: 40, label: 'E' }, { min: 0, label: 'F' }
   ];
+  const DEFAULT_EXAM_TERMS = ['First Term', 'Mid Term', 'Final Term'];
+  const DEFAULT_EXAM_TYPES = ['Midterm Examination', 'Final Examination', 'Monthly Test', 'Class Test'];
   const DEFAULT_CLASSES_FALLBACK = [
     { id: 'nursery', name: 'Nursery', sections: ['A', 'B', 'C'], fee: 2500 },
     { id: 'prep', name: 'Prep', sections: ['A', 'B', 'C'], fee: 2500 },
@@ -3421,7 +3438,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       showToast(err && err.message ? err.message : 'That photo could not be added.');
     } finally { if (input) input.disabled = false; }
   }
-  function photoEditorHTML(prefix, photoUrl) {
+  function photoEditorHTML(prefix, photoUrl, hiddenName = 'photoUrl') {
     const url = safePhotoUrl(photoUrl);
     return `<div class="photo-edit">
       <span class="photo-preview" id="${prefix}-photo-preview" aria-hidden="true">${url ? `<img class="avatar-img" src="${esc(url)}" alt="">` : ''}</span>
@@ -3432,7 +3449,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
         </div>
         <p class="form-note">JPG, PNG or WebP. Photos are cropped square and stored on this school workspace.</p>
       </div>
-      <input type="hidden" id="${prefix}-photo-url" name="photoUrl" value="${esc(url)}">
+      <input type="hidden" id="${prefix}-photo-url" name="${esc(hiddenName)}" value="${esc(url)}">
     </div>`;
   }
   function validEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim()); }
@@ -5426,6 +5443,22 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     setText('attDateEyebrow', `Attendance · ${formatLongDate(todayISO())}`);
     setText('attLede', `Daily student register · ${SESSION_NAME}`);
     setText('dashAttSub', `Students · ${formatDayDate(todayISO())}`);
+    applyBrandLogo();
+  }
+  const brandMarkOriginals = new WeakMap();
+  function applyBrandLogo() {
+    const logo = safeStudentAssetUrl((rawData.settings || {}).logoDataUrl);
+    $$('.brand-mark').forEach((el) => {
+      if (!brandMarkOriginals.has(el)) brandMarkOriginals.set(el, el.innerHTML);
+      if (logo) {
+        if (el.getAttribute('data-logo') === logo) return;
+        el.setAttribute('data-logo', logo);
+        el.innerHTML = `<img src="${esc(logo)}" alt="">`;
+      } else if (el.getAttribute('data-logo')) {
+        el.removeAttribute('data-logo');
+        el.innerHTML = brandMarkOriginals.get(el);
+      }
+    });
   }
 
   function accountSheetHTML() {
@@ -5897,10 +5930,27 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   function renderDashboard() {
     if (!cloud.profile) return;
     renderDashboardStudents();
-    if (isAdmin()) { renderDashboardStaff(); renderDashboardFees(); renderFeeChart(); }
+    if (isAdmin()) { renderDashboardStaff(); renderDashboardFees(); renderFeeChart(); renderDashboardFinance(); }
     renderDashboardAttendance();
     renderActivity();
     updateSyncStatusUI();
+  }
+  function renderDashboardFinance() {
+    if (!isAdmin()) return;
+    const month = currentMonthKey();
+    const st = getFeeStats(month);
+    const expEntries = (rawData.accountLedger || []).filter((e) => e && e.accountId === 'expenses' && String(e.date || '').slice(0, 7) === month);
+    const expenses = expEntries.reduce((sum, e) => sum + (e.dir === 'debit' ? toNum(e.amount) : -toNum(e.amount)), 0);
+    const salaries = (rawData.salaryPayments || []).filter((sp) => sp && sp.month === month).reduce((sum, sp) => sum + toNum(sp.amount), 0);
+    const net = st.collected - expenses;
+    setText('dashFinanceMonth', monthLabel(month));
+    setText('dashFinanceSub', 'Collected fees, expenses and salaries this month');
+    setText('dashFinCollected', formatRs(st.collected));
+    setText('dashFinExpenses', formatRs(expenses));
+    setText('dashFinSalaries', formatRs(salaries));
+    setText('dashFinNet', formatRs(net));
+    const netEl = $('#dashFinNet');
+    if (netEl) netEl.style.color = net < 0 ? 'var(--danger)' : '';
   }
 
   /* ============================================================
@@ -7732,8 +7782,21 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const arr = Array.isArray(st.subjects) ? st.subjects.map((x) => String(x || '').trim()).filter(Boolean) : [];
     return arr.length ? arr : ['English', 'Urdu', 'Mathematics', 'Islamiat', 'Science', 'Social Studies'];
   }
+  function settingsStringList(key, fallback) {
+    const st = rawData.settings || {};
+    const arr = Array.isArray(st[key]) ? st[key].map((x) => String(x || '').trim()).filter(Boolean) : [];
+    return arr.length ? arr : fallback.slice();
+  }
+  function examTerms() { return settingsStringList('examTerms', DEFAULT_EXAM_TERMS); }
+  function examTypes() { return settingsStringList('examTypes', DEFAULT_EXAM_TYPES); }
+  function gradingScale() {
+    const st = rawData.settings || {};
+    const arr = Array.isArray(st.grades) ? st.grades.filter((g) => g && g.label && Number.isFinite(Number(g.min))).map((g) => ({ label: String(g.label), min: Number(g.min) })).sort((a, b) => b.min - a.min) : [];
+    return arr.length ? arr : EXAM_GRADES;
+  }
   function timetableEntryFilter(c, s, d, slotId) { return (rawData.timetable || []).find((e) => e && e.classId === c && e.section === s && Number(e.day) === Number(d) && e.slotId === slotId) || null; }
   function openTimetableSheet(c, s, d) {
+    if (!isAdmin()) { openTeacherTimetableSheet(); return; }
     const classes = CLASSES.length ? CLASSES : [];
     if (!classes.length) { showToast('Add a class in Settings first.'); return; }
     const clsId = c && CLASS_MAP[c] ? c : classes[0].id;
@@ -7745,6 +7808,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
         <div><p class="sheet-kicker">Timetable</p><h2 class="sheet-title" id="sheetTitle">Class timetable</h2></div>
         <button type="button" class="sheet-close" data-sheet-close aria-label="Close timetable">${ICONS.x}</button>
       </div>
+      <div class="profile-action-row" style="grid-template-columns:1fr;margin-bottom:8px"><button type="button" class="btn-secondary btn-compact" data-tt-teacher-view>Teacher timetable</button></div>
       <div class="form-row">
         <div class="field"><label for="ttClass">Class</label><div class="select-wrap"><select id="ttClass">${classes.map((x) => `<option value="${esc(x.id)}"${x.id === clsId ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div></div>
         <div class="field"><label for="ttSection">Section</label><div class="select-wrap"><select id="ttSection">${sections.map((x) => `<option value="${esc(x)}"${x === section ? ' selected' : ''}>Section ${esc(x)}</option>`).join('')}</select></div></div>
@@ -7813,11 +7877,52 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     root.innerHTML = `<div style="font-family:Arial,sans-serif;max-width:760px;margin:0 auto"><h1 style="font-size:20px;margin:0 0 4px">Timetable · ${esc(classMeta(clsId).name || '')}-${esc(section)}</h1><p style="margin:0 0 14px;color:#555">${esc(TT_DAYS.find((x) => x.id === day)?.name || '')}</p><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;border-bottom:1px solid #222;padding:6px 0">Period</th><th style="text-align:left;border-bottom:1px solid #222">Time</th><th style="text-align:left;border-bottom:1px solid #222">Subject</th><th style="text-align:left;border-bottom:1px solid #222">Teacher</th></tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td style="padding:6px 0;border-bottom:1px solid #ddd">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') window.AndroidBridge.printPage(); else window.print();
   }
+  function openTeacherTimetableSheet(teacherId, day) {
+    const teachers = rawStaffList().filter((s) => s.isTeacher && s.status !== 'inactive');
+    if (!teachers.length) { showToast('No teachers are marked as teachers yet.'); return; }
+    const own = (cloud.profile && (cloud.profile.staffId || cloud.profile.staffNo)) || '';
+    const chosen = teacherId && teachers.some((t) => t.id === teacherId) ? teacherId : (teachers.find((t) => t.id === own) || teachers[0]).id;
+    const d = [1, 2, 3, 4, 5, 6, 7].includes(Number(day)) ? Number(day) : 1;
+    openSheet('teacherTimetable', `
+      <div class="sheet-head"><div><p class="sheet-kicker">Timetable</p><h2 class="sheet-title" id="sheetTitle">Teacher timetable</h2></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close teacher timetable">${ICONS.x}</button></div>
+      <div class="form-row">
+        <div class="field"><label for="ttTeacherSelect">Teacher</label><div class="select-wrap"><select id="ttTeacherSelect">${teachers.map((t) => `<option value="${esc(t.id)}"${t.id === chosen ? ' selected' : ''}>${esc(t.name || '')}</option>`).join('')}</select></div></div>
+        <div class="field"><label for="ttTeacherDay">Day</label><div class="select-wrap"><select id="ttTeacherDay">${TT_DAYS.map((x) => `<option value="${x.id}"${x.id === d ? ' selected' : ''}>${x.name}</option>`).join('')}</select></div></div>
+      </div>
+      <div id="ttTeacherBody"></div>
+      <div class="receipt-actions"><button type="button" class="btn-secondary" data-tt-teacher-print>Print teacher timetable</button><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
+    renderTeacherTimetableBody();
+  }
+  function renderTeacherTimetableBody() {
+    const body = $('#ttTeacherBody'); if (!body) return;
+    const tid = $('#ttTeacherSelect') ? $('#ttTeacherSelect').value : ''; const day = $('#ttTeacherDay') ? Number($('#ttTeacherDay').value) : 1;
+    const teacher = rawStaff(tid);
+    const periods = ensurePeriods().filter((p) => p.type === 'period');
+    const entries = (rawData.timetable || []).filter((e) => e && e.teacherId === tid && Number(e.day) === day);
+    body.innerHTML = `<p class="sheet-sub">${esc(teacher ? teacher.name || '' : 'Teacher')} · ${esc(TT_DAYS.find((x) => x.id === day)?.name || '')}</p>` +
+      (entries.length ? `<div class="card student-list-card"><div class="student-list">${periods.map((p) => {
+        const e = entries.find((x) => x.slotId === p.id); if (!e) return '';
+        const cls = classMeta(e.classId);
+        return `<div class="student-row"><span class="student-avatar tile-violet">${esc(String(p.label || '').replace(/[^0-9]/g, '').slice(0, 2) || 'P')}</span><span class="student-info"><span class="student-name">${esc(p.label || 'Period')} · ${esc(formatTime12(p.start))}–${esc(formatTime12(p.end))}</span><span class="student-meta">${esc(e.subject || '')} · ${esc(cls.name || '')}-${esc(e.section || '')}</span></span></div>`;
+      }).join('')}</div></div>` : '<p class="mini-empty">No periods scheduled for this teacher on this day.</p>');
+  }
+  function printTeacherTimetable() {
+    const tid = $('#ttTeacherSelect') ? $('#ttTeacherSelect').value : ''; const day = $('#ttTeacherDay') ? Number($('#ttTeacherDay').value) : 1;
+    const teacher = rawStaff(tid); const periods = ensurePeriods().filter((p) => p.type === 'period');
+    const entries = (rawData.timetable || []).filter((e) => e && e.teacherId === tid && Number(e.day) === day);
+    const rows = periods.map((p) => { const e = entries.find((x) => x.slotId === p.id); return e ? [p.label || '', `${formatTime12(p.start)}–${formatTime12(p.end)}`, e.subject || '', `${classMeta(e.classId).name || ''}-${e.section || ''}`] : null; }).filter(Boolean);
+    let root = document.getElementById('printRoot'); if (!root) { root = document.createElement('div'); root.id = 'printRoot'; root.className = 'print-root'; document.body.appendChild(root); }
+    root.innerHTML = `<div style="font-family:Arial,sans-serif;max-width:760px;margin:0 auto"><h1 style="font-size:20px;margin:0 0 4px">Teacher timetable · ${esc(teacher ? teacher.name || '' : '')}</h1><p style="margin:0 0 14px;color:#555">${esc(TT_DAYS.find((x) => x.id === day)?.name || '')}</p>${rows.length ? `<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;border-bottom:1px solid #222;padding:6px 0">Period</th><th style="text-align:left;border-bottom:1px solid #222">Time</th><th style="text-align:left;border-bottom:1px solid #222">Subject</th><th style="text-align:left;border-bottom:1px solid #222">Class</th></tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td style="padding:6px 0;border-bottom:1px solid #ddd">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p>No periods scheduled for this teacher on this day.</p>'}</div>`;
+    if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') window.AndroidBridge.printPage(); else window.print();
+  }
 
   /* ---------- Exams & results ---------- */
   function examClasses() { return CLASSES; }
   function examStudents(exam) { return sortStudents(students.filter((s) => s.classId === exam.classId && s.section === exam.section)); }
-  function examGrade(pct) { const n = Number(pct) || 0; return (EXAM_GRADES.find((g) => n >= g.min) || EXAM_GRADES[EXAM_GRADES.length - 1]).label; }
+  function examGrade(pct) {
+    const n = Number(pct) || 0; const scale = gradingScale();
+    return (scale.find((g) => n >= g.min) || scale[scale.length - 1]).label;
+  }
   function examMarksFor(examId, studentId) { return (rawData.examMarks || []).find((m) => m && m.examId === examId && m.studentId === studentId) || null; }
   function openExamsSheet() {
     const list = (rawData.exams || []).slice().sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
@@ -7845,9 +7950,11 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       <form class="form" id="examForm" data-id="${ex ? esc(ex.id) : ''}" novalidate>
         <div class="field"><label for="exName">Exam name</label><input id="exName" name="name" type="text" maxlength="60" autocomplete="off" value="${esc(ex ? ex.name || '' : '')}" placeholder="e.g. First Term Examination"></div>
         <div class="form-row">
-          <div class="field"><label for="exTerm">Term</label><input id="exTerm" name="term" type="text" maxlength="30" autocomplete="off" value="${esc(ex ? ex.term || '' : 'First Term')}"></div>
-          <div class="field"><label for="exType">Type</label><input id="exType" name="type" type="text" maxlength="30" autocomplete="off" value="${esc(ex ? ex.type || '' : 'Midterm Examination')}"></div>
+          <div class="field"><label for="exTerm">Term</label><input id="exTerm" name="term" type="text" maxlength="30" list="examTermList" autocomplete="off" value="${esc(ex ? ex.term || '' : 'First Term')}"></div>
+          <div class="field"><label for="exType">Type</label><input id="exType" name="type" type="text" maxlength="30" list="examTypeList" autocomplete="off" value="${esc(ex ? ex.type || '' : 'Midterm Examination')}"></div>
         </div>
+        <datalist id="examTermList">${examTerms().map((x) => `<option value="${esc(x)}"></option>`).join('')}</datalist>
+        <datalist id="examTypeList">${examTypes().map((x) => `<option value="${esc(x)}"></option>`).join('')}</datalist>
         <div class="form-row">
           <div class="field"><label for="exClass">Class</label><div class="select-wrap"><select id="exClass" name="classId">${CLASSES.map((c) => `<option value="${esc(c.id)}"${c.id === clsId ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
           <div class="field"><label for="exSection">Section</label><div class="select-wrap"><select id="exSection" name="section">${sections.map((x) => `<option value="${esc(x)}"${ex && ex.section === x ? ' selected' : ''}>Section ${esc(x)}</option>`).join('')}</select></div></div>
@@ -7896,9 +8003,12 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const removedMarks = (rawData.examMarks || []).filter((m) => m && m.examId === id).map((m) => m.id);
     rawData.exams = rawData.exams.filter((x) => x && x.id !== id);
     rawData.examMarks = (rawData.examMarks || []).filter((m) => m && m.examId !== id);
+    const removedPositions = (rawData.examPositions || []).filter((p) => p && p.examId === id).map((p) => p.id || id);
+    rawData.examPositions = (rawData.examPositions || []).filter((p) => !(p && p.examId === id));
     stageV2Delete('exams', id);
     removedMarks.forEach((mid) => stageV2Delete('examMarks', mid));
-    saveCurrentDatasets(['exams', 'examMarks'], 'Exam deleted');
+    removedPositions.forEach((pid) => stageV2Delete('examPositions', pid));
+    saveCurrentDatasets(['exams', 'examMarks', 'examPositions'], 'Exam deleted');
     openExamsSheet();
     showToast('Exam deleted.');
   }
@@ -7943,7 +8053,8 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (!Object.keys(entries).length) { if (idx >= 0) rawData.examMarks.splice(idx, 1); }
     else if (idx >= 0) { rawData.examMarks[idx].marks = entries; rawData.examMarks[idx].updatedAt = now; }
     else { if (!Array.isArray(rawData.examMarks)) rawData.examMarks = []; rawData.examMarks.push({ id: uid('emark'), examId, studentId, marks: entries, isDemo: false, createdAt: now, updatedAt: now }); }
-    saveCurrentDatasets(['examMarks'], 'Exam marks saved');
+    refreshExamPositionRecord(examId);
+    saveCurrentDatasets(['examMarks', 'examPositions'], 'Exam marks saved');
     openExamMarksSheet(examId, studentId);
     showToast('Marks saved.');
   }
@@ -7952,14 +8063,18 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const rows = list.map((s) => {
       const rec = examMarksFor(exam.id, s.id);
       let obtained = 0; let totalMax = 0; let hasAny = false;
+      const subjectRows = [];
       (exam.subjects || []).forEach((sub) => {
         const cell = rec && rec.marks ? rec.marks[sub.id] : null;
-        if (!cell) return;
-        hasAny = true; totalMax += toNum(sub.maxMarks); if (!cell.absent) obtained += toNum(cell.obtained);
+        if (cell) {
+          hasAny = true; totalMax += toNum(sub.maxMarks); if (!cell.absent) obtained += toNum(cell.obtained);
+        }
+        subjectRows.push({ name: sub.name, maxMarks: toNum(sub.maxMarks), passMarks: toNum(sub.passMarks), obtained: cell && !cell.absent ? toNum(cell.obtained) : null, absent: !!(cell && cell.absent), entered: !!cell });
       });
       const pct = totalMax > 0 ? (obtained / totalMax) * 100 : 0;
-      return { student: s, obtained, totalMax, pct, grade: totalMax > 0 ? examGrade(pct) : '—', hasAny };
+      return { student: s, obtained, totalMax, pct, grade: totalMax > 0 ? examGrade(pct) : '—', hasAny, subjects: subjectRows };
     }).filter((r) => r.hasAny).sort((a, b) => b.obtained - a.obtained);
+    rows.forEach((r, i) => { r.rank = i + 1; });
     return rows;
   }
   function openExamResultsSheet(examId) {
@@ -7970,7 +8085,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
         <div><p class="sheet-kicker">Results</p><h2 class="sheet-title" id="sheetTitle">${esc(ex.name || 'Exam')}</h2><p class="sheet-sub">${esc(classMeta(ex.classId).name || '')}-${esc(ex.section || '')}</p></div>
         <button type="button" class="sheet-close" data-sheet-close aria-label="Close results">${ICONS.x}</button>
       </div>
-      ${rows.length ? `<div class="card student-list-card"><div class="att-month-row att-month-head"><strong>Student</strong><span>Rank</span><span>Total</span><span>%</span><span>Grade</span></div>${rows.map((r, i) => `<div class="att-month-row"><strong>${esc(studentName(r.student))}</strong><span>${i + 1}</span><span>${r.obtained}/${r.totalMax}</span><span>${r.pct.toFixed(1)}</span><span>${esc(r.grade)}</span></div>`).join('')}</div>` : '<p class="mini-empty">No marks entered yet. Open Marks for a student first.</p>'}
+      ${rows.length ? `<div class="card student-list-card"><div class="att-month-row att-month-head"><strong>Student</strong><span>Rank</span><span>Total</span><span>%</span><span>Grade</span></div>${rows.map((r, i) => `<div class="att-month-row" data-exam-report="${esc(ex.id)}" data-exam-student="${esc(r.student.id)}" style="cursor:pointer" title="Open report card"><strong>${esc(studentName(r.student))}</strong><span>${i + 1}</span><span>${r.obtained}/${r.totalMax}</span><span>${r.pct.toFixed(1)}</span><span>${esc(r.grade)}</span></div>`).join('')}</div><p class="form-note" style="margin-top:6px">Tap a student to open their report card.</p>` : '<p class="mini-empty">No marks entered yet. Open Marks for a student first.</p>'}
       <div class="receipt-actions"><button type="button" class="btn-secondary" data-exam-export="${esc(ex.id)}">Export results CSV</button><button type="button" class="btn-secondary" data-exam-marks="${esc(ex.id)}">Enter marks</button><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
   }
   function exportExamResultsCsv(examId) {
@@ -7978,6 +8093,68 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const rows = examResultsFor(ex);
     if (!rows.length) { showToast('No results to export.'); return; }
     if (downloadCsvFile(`exam-results-${ex.id}.csv`, ['Rank', 'Student', 'Class', 'Obtained', 'Total', 'Percent', 'Grade'], rows.map((r, i) => [i + 1, studentName(r.student), classLabel(r.student), r.obtained, r.totalMax, r.pct.toFixed(1), r.grade]))) showToast('Exam results exported.');
+  }
+  function refreshExamPositionRecord(examId) {
+    const ex = (rawData.exams || []).find((x) => x && x.id === examId); if (!ex) return false;
+    const rows = examResultsFor(ex);
+    const idx = (rawData.examPositions || []).findIndex((p) => p && p.examId === examId);
+    if (!rows.length) {
+      if (idx >= 0) { const old = rawData.examPositions[idx]; rawData.examPositions.splice(idx, 1); stageV2Delete('examPositions', old.id || examId); }
+      return false;
+    }
+    const old = idx >= 0 ? rawData.examPositions[idx] : null;
+    const now = nowISO();
+    const record = {
+      id: old && old.id ? old.id : examId, examId, examName: ex.name || '', term: ex.term || '', type: ex.type || '', session: ex.session || SESSION_NAME,
+      classId: ex.classId || '', section: ex.section || '', className: classMeta(ex.classId).name || '', classLabel: `${classMeta(ex.classId).name || ''}-${ex.section || ''}`,
+      startDate: ex.startDate || '', endDate: ex.endDate || '', totalMax: rows[0].totalMax || 0,
+      generatedAt: old && old.generatedAt ? old.generatedAt : now, updatedAt: now, isDemo: false,
+      holders: rows.slice(0, 3).map((r, i) => ({ position: i + 1, studentId: r.student.id, studentName: r.student.name || '', obtained: r.obtained, totalMax: r.totalMax, percent: Math.round(r.pct * 10) / 10 }))
+    };
+    if (idx >= 0) rawData.examPositions[idx] = record; else { if (!Array.isArray(rawData.examPositions)) rawData.examPositions = []; rawData.examPositions.push(record); }
+    return true;
+  }
+  function examReportCardHTML(examId, studentId) {
+    const ex = (rawData.exams || []).find((x) => x && x.id === examId); if (!ex) return '';
+    const rows = examResultsFor(ex); const row = rows.find((r) => r.student.id === studentId); if (!row) return '';
+    const s = row.student;
+    const school = (rawData.settings && (rawData.settings.nameEn || rawData.settings.name)) || 'MySchool';
+    const signature = safeStudentAssetUrl(rawData.settings && rawData.settings.principalSignDataUrl);
+    const subjectRows = (row.subjects || []).map((sub) => {
+      const pct = sub.entered && sub.maxMarks > 0 ? ((sub.obtained || 0) / sub.maxMarks) * 100 : null;
+      const grade = sub.absent ? 'Absent' : (pct === null ? '—' : (pct >= (toNum(sub.passMarks) / Math.max(1, sub.maxMarks)) * 100 ? examGrade(pct) : 'F'));
+      return `<tr><td style="padding:5px 0;border-bottom:1px solid #ddd">${esc(sub.name)}</td><td style="text-align:center;border-bottom:1px solid #ddd">${sub.maxMarks}</td><td style="text-align:center;border-bottom:1px solid #ddd">${sub.passMarks}</td><td style="text-align:center;border-bottom:1px solid #ddd">${sub.absent ? 'Absent' : (sub.obtained === null ? '—' : sub.obtained)}</td><td style="text-align:center;border-bottom:1px solid #ddd">${esc(grade)}</td></tr>`;
+    }).join('');
+    return `<div style="font-family:Arial,Helvetica,sans-serif;color:#111;max-width:740px;margin:0 auto;padding:8px">
+      <div style="text-align:center;border-bottom:2px solid #2463eb;padding-bottom:10px">
+        <h1 style="margin:0;font-size:20px">${esc(school)}</h1>
+        <p style="margin:4px 0 0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#555">Report Card · ${esc(ex.name || '')} · ${esc(ex.term || '')}</p>
+      </div>
+      <table style="width:100%;font-size:12px;margin-top:12px;border-collapse:collapse"><tr><td style="padding:3px 0">Student: <strong>${esc(studentName(s))}</strong></td><td style="text-align:right">Admission No: <strong>${esc(s.admissionNo || '—')}</strong></td></tr><tr><td>Class: <strong>${esc(classLabel(s))}</strong></td><td style="text-align:right">Roll: <strong>${esc(s.roll || '—')}</strong></td></tr><tr><td>Session: <strong>${esc(ex.session || SESSION_NAME)}</strong></td><td style="text-align:right">Exam dates: <strong>${esc(formatDate(ex.startDate))} – ${esc(formatDate(ex.endDate))}</strong></td></tr></table>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:14px"><thead><tr><th style="text-align:left;border-bottom:2px solid #333;padding:5px 0">Subject</th><th style="border-bottom:2px solid #333">Max</th><th style="border-bottom:2px solid #333">Pass</th><th style="border-bottom:2px solid #333">Obtained</th><th style="border-bottom:2px solid #333">Grade</th></tr></thead><tbody>${subjectRows}</tbody></table>
+      <table style="width:100%;font-size:12px;margin-top:12px;border-collapse:collapse"><tr><td style="padding:3px 0">Total: <strong>${row.obtained} / ${row.totalMax}</strong></td><td style="text-align:center">Percentage: <strong>${row.pct.toFixed(1)}%</strong></td><td style="text-align:right">Grade: <strong>${esc(row.grade)}</strong></td></tr><tr><td colspan="2">Position in class: <strong>${row.rank}</strong> of ${rows.length}</td><td style="text-align:right">Result: <strong>${rows.length ? (row.pct >= 40 ? 'Pass' : 'Fail') : '—'}</strong></td></tr></table>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:36px;font-size:11px"><span>Generated ${esc(formatDate(todayISO()))}</span><div style="text-align:center">${signature ? `<img src="${esc(signature)}" alt="" style="height:34px;max-width:130px;object-fit:contain">` : ''}<div style="border-top:1px solid #333;padding-top:3px;min-width:130px">Principal signature</div></div></div>
+    </div>`;
+  }
+  function safeStudentAssetUrl(url) {
+    const s = String(url || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\/[^\s"'<>]+$/i.test(s)) return s;
+    if (/^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
+    return '';
+  }
+  function openExamReportCard(examId, studentId) {
+    const html = examReportCardHTML(examId, studentId); if (!html) { showToast('No marks for this student.'); return; }
+    openSheet('examReportCard', `
+      <div class="sheet-head"><div><p class="sheet-kicker">Report card</p><h2 class="sheet-title" id="sheetTitle">Student report card</h2></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close report card">${ICONS.x}</button></div>
+      <div class="report-preview">${html}</div>
+      <div class="receipt-actions"><button type="button" class="btn-primary" data-print-exam-report="${esc(examId)}" data-print-exam-student="${esc(studentId)}">Print report card</button><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
+  }
+  function printExamReportCard(examId, studentId) {
+    const html = examReportCardHTML(examId, studentId); if (!html) return;
+    let root = document.getElementById('printRoot'); if (!root) { root = document.createElement('div'); root.id = 'printRoot'; root.className = 'print-root'; document.body.appendChild(root); }
+    root.innerHTML = html;
+    if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') window.AndroidBridge.printPage(); else window.print();
   }
 
   /* ---------- Accounts, expenses and salaries ---------- */
@@ -8026,6 +8203,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   function openAccountsSheet() {
     if (!isAdmin()) return;
     const entries = (rawData.accountLedger || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    const salaryList = (rawData.salaryPayments || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     openSheet('accounts', `
       <div class="sheet-head">
         <div><p class="sheet-kicker">Finance</p><h2 class="sheet-title" id="sheetTitle">Expenses &amp; accounts</h2></div>
@@ -8038,6 +8216,8 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
         <button type="button" class="btn-secondary btn-compact" data-pay-salary>Pay salary</button>
         <button type="button" class="btn-secondary btn-compact" data-accounts-export>Export ledger</button>
       </div>
+      <h3 style="margin:10px 0 6px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Salary payments</h3>
+      ${salaryList.length ? `<div class="card student-list-card" style="margin-bottom:10px"><div class="student-list">${salaryList.slice(0, 30).map((sp) => `<div class="student-row"><span class="student-avatar tile-warn">${esc(initialsOf(sp.staffName || 'S'))}</span><span class="student-info"><span class="student-name">${esc(sp.staffName || 'Staff')}</span><span class="student-meta">${esc(monthLabel(sp.month || ''))} · ${esc(formatDate(sp.date))} · ${esc(accountDef(sp.accountId)?.name || sp.accountId)}</span></span><span class="fee-amount-col"><span class="fee-row-amount">${formatRs(toNum(sp.amount))}</span><button type="button" class="text-btn" data-delete-salary="${esc(sp.id)}">Reverse</button></span></div>`).join('')}</div></div>` : '<p class="mini-empty">No salary payments yet.</p>'}
       <h3 style="margin:10px 0 6px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Recent ledger entries</h3>
       ${entries.length ? `<div class="card student-list-card"><div class="student-list">${entries.slice(0, 80).map((e) => {
         const a = accountDef(e.accountId); const canDelete = e.refType === 'manual' || e.refType === 'expense';
@@ -8162,6 +8342,16 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     saveCurrentDatasets(['accountLedger'], 'Ledger entry deleted');
     openAccountsSheet();
     showToast('Ledger entry deleted.');
+  }
+  function deleteSalaryPayment(paymentId) {
+    if (!isAdmin()) return;
+    const sp = (rawData.salaryPayments || []).find((x) => x && x.id === paymentId); if (!sp) return;
+    rawData.salaryPayments = (rawData.salaryPayments || []).filter((x) => x && x.id !== paymentId);
+    removeLedgerByRef('salary', paymentId);
+    stageV2Delete('salaryPayments', paymentId);
+    saveCurrentDatasets(['salaryPayments', 'accountLedger'], 'Salary payment reversed');
+    openAccountsSheet();
+    showToast(`Salary payment of ${formatRs(toNum(sp.amount))} reversed.`);
   }
   function exportLedgerCsv() {
     const list = (rawData.accountLedger || []).slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
@@ -8301,6 +8491,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const cert = (rawData.certificates || []).find((c) => c && c.id === id); if (!cert) return;
     const s = getStudent(cert.studentId); if (!s) { showToast('Student not found.'); return; }
     const school = (rawData.settings && (rawData.settings.nameEn || rawData.settings.name)) || 'MySchool';
+    const signature = safeStudentAssetUrl(rawData.settings && rawData.settings.principalSignDataUrl);
     const html = `<div class="cert-paper" style="padding:18px;border:2px solid #2463eb;border-radius:8px;background:#fff;color:#111;text-align:center;font-family:Georgia,serif">
       <div style="font:700 10px/1.4 Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#2463eb">${esc(school)}</div>
       <h2 style="font-size:18px;margin:10px 0 4px">${esc(certTypeLabel(cert.type))}</h2>
@@ -8309,7 +8500,8 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       ${cert.purpose ? `<p style="font-size:12px;line-height:1.9;text-align:left">Purpose: <strong>${esc(cert.purpose)}</strong></p>` : ''}
       ${cert.remarks ? `<p style="font-size:12px;line-height:1.9;text-align:left">${esc(cert.remarks)}</p>` : ''}
       <p style="font:600 9px/1.4 Arial,sans-serif;color:#666;margin-top:26px;text-align:left">Issued on ${esc(formatDate(cert.issuedOn))} · ${esc(SESSION_NAME)}</p>
-      <p style="font:600 9px/1.4 Arial,sans-serif;color:#666;margin-top:24px;text-align:right">Principal signature</p>
+      ${signature ? `<p style="margin:24px 0 0;text-align:right"><img src="${esc(signature)}" alt="" style="height:34px;max-width:130px;object-fit:contain"></p>` : ''}
+      <p style="font:600 9px/1.4 Arial,sans-serif;color:#666;margin-top:6px;text-align:right">Principal signature</p>
     </div>`;
     openSheet('certificateView', `
       <div class="sheet-head"><div><p class="sheet-kicker">Certificate</p><h2 class="sheet-title" id="sheetTitle">${esc(certTypeLabel(cert.type))}</h2></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close certificate">${ICONS.x}</button></div>
@@ -8320,8 +8512,9 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const cert = (rawData.certificates || []).find((c) => c && c.id === id); if (!cert) return;
     const s = getStudent(cert.studentId); if (!s) return;
     const school = (rawData.settings && (rawData.settings.nameEn || rawData.settings.name)) || 'MySchool';
+    const signature = safeStudentAssetUrl(rawData.settings && rawData.settings.principalSignDataUrl);
     let root = document.getElementById('printRoot'); if (!root) { root = document.createElement('div'); root.id = 'printRoot'; root.className = 'print-root'; document.body.appendChild(root); }
-    root.innerHTML = `<div style="font-family:Georgia,serif;max-width:720px;margin:0 auto;padding:26px;border:2px solid #2463eb;text-align:center;color:#111"><div style="font:700 11px/1.4 Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#2463eb">${esc(school)}</div><h1 style="font-size:22px;margin:14px 0 4px">${esc(certTypeLabel(cert.type))}</h1><p style="font:600 10px/1.4 Arial,sans-serif;color:#666">Certificate No. ${esc(cert.certNo || '')}</p><p style="font-size:14px;line-height:2;text-align:left;margin-top:28px">This is to certify that <strong>${esc(studentName(s))}</strong>, son/daughter of <strong>${esc(studentGuardianName(s) || '—')}</strong>, is a bona fide student of this school in <strong>${esc(classLabel(s))}</strong>.</p>${cert.purpose ? `<p style="font-size:14px;line-height:2;text-align:left">Purpose: <strong>${esc(cert.purpose)}</strong></p>` : ''}${cert.remarks ? `<p style="font-size:14px;line-height:2;text-align:left">${esc(cert.remarks)}</p>` : ''}<p style="font:600 10px/1.4 Arial,sans-serif;color:#666;margin-top:30px;text-align:left">Issued on ${esc(formatDate(cert.issuedOn))} · ${esc(SESSION_NAME)}</p><p style="font:600 10px/1.4 Arial,sans-serif;color:#666;margin-top:30px;text-align:right">Principal signature</p></div>`;
+    root.innerHTML = `<div style="font-family:Georgia,serif;max-width:720px;margin:0 auto;padding:26px;border:2px solid #2463eb;text-align:center;color:#111"><div style="font:700 11px/1.4 Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#2463eb">${esc(school)}</div><h1 style="font-size:22px;margin:14px 0 4px">${esc(certTypeLabel(cert.type))}</h1><p style="font:600 10px/1.4 Arial,sans-serif;color:#666">Certificate No. ${esc(cert.certNo || '')}</p><p style="font-size:14px;line-height:2;text-align:left;margin-top:28px">This is to certify that <strong>${esc(studentName(s))}</strong>, son/daughter of <strong>${esc(studentGuardianName(s) || '—')}</strong>, is a bona fide student of this school in <strong>${esc(classLabel(s))}</strong>.</p>${cert.purpose ? `<p style="font-size:14px;line-height:2;text-align:left">Purpose: <strong>${esc(cert.purpose)}</strong></p>` : ''}${cert.remarks ? `<p style="font-size:14px;line-height:2;text-align:left">${esc(cert.remarks)}</p>` : ''}<p style="font:600 10px/1.4 Arial,sans-serif;color:#666;margin-top:30px;text-align:left">Issued on ${esc(formatDate(cert.issuedOn))} · ${esc(SESSION_NAME)}</p>${signature ? `<p style="margin:30px 0 0;text-align:right"><img src="${esc(signature)}" alt="" style="height:38px;max-width:140px;object-fit:contain"></p>` : ''}<p style="font:600 10px/1.4 Arial,sans-serif;color:#666;margin-top:6px;text-align:right">Principal signature</p></div>`;
     if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') window.AndroidBridge.printPage(); else window.print();
   }
 
@@ -8386,6 +8579,11 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
         <div class="form-row"><div class="field"><label for="setNameEn">School name (English)</label><input id="setNameEn" name="nameEn" type="text" maxlength="80" value="${esc(settings.nameEn || '')}"></div><div class="field"><label for="setNameUr">School name (Urdu)</label><input id="setNameUr" name="nameUr" class="urdu-input" type="text" lang="ur" dir="rtl" maxlength="80" value="${esc(settings.nameUr || '')}"></div></div>
         <div class="form-row"><div class="field"><label for="setCampus">Campus / branch name</label><input id="setCampus" name="campusName" type="text" maxlength="60" value="${esc(settings.campusName || '')}"></div><div class="field"><label for="setPhone">Phone</label><input id="setPhone" name="phone1" type="tel" maxlength="24" value="${esc(settings.phone1 || '')}"></div></div>
         <div class="field"><label for="setAddress">Address</label><input id="setAddress" name="address" type="text" maxlength="160" value="${esc(settings.address || '')}"></div>
+        <h3 style="margin:16px 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Branding</h3>
+        <p class="form-note" style="margin-bottom:6px">School logo</p>
+        ${photoEditorHTML('logo', settings.logoDataUrl || '', 'logoDataUrl')}
+        <p class="form-note" style="margin-bottom:6px">Principal signature (shown on report cards)</p>
+        ${photoEditorHTML('sign', settings.principalSignDataUrl || '', 'principalSignDataUrl')}
         <h3 style="margin:16px 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Classes &amp; sections</h3>
         <div id="settingsClasses">${classes.map((c) => `<div class="card" data-class-row="${esc(c.id)}" style="padding:10px;margin-bottom:8px"><div class="form-row"><div class="field"><label>Class name</label><input data-class-name type="text" maxlength="30" value="${esc(c.name || '')}"></div><div class="field"><label>Monthly fee</label><input data-class-fee type="text" inputmode="numeric" maxlength="7" value="${toNum(c.monthlyFee ?? c.fee)}"></div></div><div class="field"><label>Sections (comma separated)</label><input data-class-sections type="text" maxlength="60" value="${esc((c.sections || []).join(', '))}"></div><button type="button" class="text-btn" data-remove-class-row>Remove class</button></div>`).join('')}</div>
         <button type="button" class="btn-secondary btn-compact" data-add-class-row>${ICONS.plus} Add class</button>
@@ -8395,6 +8593,10 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
         <h3 style="margin:16px 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Subjects &amp; week</h3>
         <div class="field"><label for="setSubjects">Subjects (comma separated)</label><input id="setSubjects" name="subjects" type="text" value="${esc(subjects)}"></div>
         <div class="field"><label for="setWeeklyOff">Weekly off day</label><div class="select-wrap"><select id="setWeeklyOff" name="weeklyOffDay"><option value="none">No weekly off</option>${TT_DAYS.map((d) => `<option value="${d.id}"${Number(settings.weeklyOffDay) === d.id ? ' selected' : ''}>${d.name}</option>`).join('')}</select></div></div>
+        <h3 style="margin:16px 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Exams &amp; grading</h3>
+        <div class="field"><label for="setExamTerms">Exam terms (comma separated)</label><input id="setExamTerms" name="examTerms" type="text" maxlength="200" value="${esc(examTerms().join(', '))}"></div>
+        <div class="field"><label for="setExamTypes">Exam types (comma separated)</label><input id="setExamTypes" name="examTypes" type="text" maxlength="200" value="${esc(examTypes().join(', '))}"></div>
+        <div class="field"><label for="setGrades">Grades (label=minimum %)</label><input id="setGrades" name="grades" type="text" maxlength="200" value="${esc(gradingScale().map((g) => `${g.label}=${g.min}`).join(', '))}"></div>
         <p class="field-error" id="errSettings" hidden></p>
         <button type="submit" class="btn-primary">Save settings</button>
       </form>
@@ -8448,16 +8650,33 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (!periods.length) { fail('Add at least one period.'); return; }
     const subjects = val('subjects').split(',').map((x) => x.trim()).filter(Boolean);
     if (!subjects.length) { fail('Add at least one subject.'); return; }
+    const terms = val('examTerms').split(',').map((x) => x.trim()).filter(Boolean);
+    const types = val('examTypes').split(',').map((x) => x.trim()).filter(Boolean);
+    if (!terms.length) { fail('Add at least one exam term.'); return; }
+    if (!types.length) { fail('Add at least one exam type.'); return; }
+    const gradeTokens = val('grades').split(',').map((x) => x.trim()).filter(Boolean);
+    const grades = [];
+    for (const token of gradeTokens) {
+      const m = /^(.+?)\s*=\s*(\d{1,3})$/.exec(token);
+      if (!m) { fail(`Use grade format like A+=90. Could not read “${token}”.`); return; }
+      const min = Number(m[2]);
+      if (min < 0 || min > 100) { fail('Grade minimum must be between 0 and 100.'); return; }
+      grades.push({ label: m[1].trim(), min });
+    }
+    if (grades.length < 2) { fail('Add at least two grades, for example A+=90, F=0.'); return; }
+    grades.sort((a, b) => b.min - a.min);
     rawData.settings = Object.assign({}, rawData.settings || {}, {
       nameEn, nameUr: val('nameUr'), campusName: val('campusName'), phone1: val('phone1'),
-      address: val('address'), subjects, weeklyOffDay: val('weeklyOffDay') === 'none' ? null : Number(val('weeklyOffDay'))
+      address: val('address'), subjects, weeklyOffDay: val('weeklyOffDay') === 'none' ? null : Number(val('weeklyOffDay')),
+      logoDataUrl: safeStudentAssetUrl(val('logoDataUrl')), principalSignDataUrl: safeStudentAssetUrl(val('principalSignDataUrl')),
+      examTerms: terms, examTypes: types, grades
     });
     rawData.classes = classes;
     rawData.periods = periods;
     const validSlots = new Set(periods.map((p) => p.id));
     rawData.timetable = (rawData.timetable || []).filter((e) => e && validSlots.has(e.slotId));
     setClasses(classes);
-    rebuildDerivedData(); renderWorkspaceHeader();
+    rebuildDerivedData(); renderWorkspaceHeader(); applyBrandLogo();
     saveCurrentDatasets(['settings', 'classes', 'periods', 'timetable'], 'Settings saved');
     closeSheet();
     renderAll();
@@ -8618,6 +8837,8 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       return;
     }
     if (target.closest('[data-tt-print]')) { printTimetable(); return; }
+    if (target.closest('[data-tt-teacher-view]')) { openTeacherTimetableSheet(); return; }
+    if (target.closest('[data-tt-teacher-print]')) { printTeacherTimetable(); return; }
     if (target.closest('[data-exam-add]')) { openExamForm(); return; }
     const examEditBtn = target.closest('[data-exam-edit]');
     if (examEditBtn) { openExamForm(examEditBtn.dataset.examEdit); return; }
@@ -8635,12 +8856,18 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (examResultsBtn) { openExamResultsSheet(examResultsBtn.dataset.examResults); return; }
     const examExportBtn = target.closest('[data-exam-export]');
     if (examExportBtn) { exportExamResultsCsv(examExportBtn.dataset.examExport); return; }
+    const examReportRow = target.closest('[data-exam-report]');
+    if (examReportRow) { openExamReportCard(examReportRow.dataset.examReport, examReportRow.dataset.examStudent); return; }
+    const printExamReportBtn = target.closest('[data-print-exam-report]');
+    if (printExamReportBtn) { printExamReportCard(printExamReportBtn.dataset.printExamReport, printExamReportBtn.dataset.printExamStudent); return; }
     if (target.closest('[data-add-expense]')) { openExpenseForm(); return; }
     if (target.closest('[data-add-adjustment]')) { openAdjustmentForm(); return; }
     if (target.closest('[data-pay-salary]')) { openSalaryForm(); return; }
     if (target.closest('[data-accounts-export]')) { exportLedgerCsv(); return; }
     const delLedgerBtn = target.closest('[data-delete-ledger]');
     if (delLedgerBtn) { deleteLedgerEntry(delLedgerBtn.dataset.deleteLedger); return; }
+    const delSalaryBtn = target.closest('[data-delete-salary]');
+    if (delSalaryBtn) { deleteSalaryPayment(delSalaryBtn.dataset.deleteSalary); return; }
     if (target.closest('[data-book-add]')) { openBookForm(); return; }
     if (target.closest('[data-loan-add]')) { openLoanForm(); return; }
     const loanReturnBtn = target.closest('[data-loan-return]');
@@ -8846,6 +9073,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       return;
     }
     if (t.id === 'ttSection' || t.id === 'ttDay') { renderTimetableBody(); return; }
+    if (t.id === 'ttTeacherSelect' || t.id === 'ttTeacherDay') { renderTeacherTimetableBody(); return; }
     if (t.id === 'staffAttDate') { if (/^\d{4}-\d{2}-\d{2}$/.test(t.value) && t.value <= todayISO()) openStaffAttendanceSheet(t.value); return; }
     if (t.id === 'exClass') {
       const form = t.closest('#examForm'); const sec = form && form.elements.section; const cls = classMeta(t.value);
