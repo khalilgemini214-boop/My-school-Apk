@@ -1,10 +1,12 @@
 package com.myschool.mobile;
 
 import android.annotation.SuppressLint;
+import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -14,6 +16,7 @@ import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.DownloadListener;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -32,8 +35,10 @@ public class MainActivity extends Activity {
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String APP_URL = "https://" + APP_HOST + "/assets/index.html";
     private static final int FILE_CHOOSER_REQUEST = 1001;
+    private static final int CAMERA_PERMISSION_REQUEST = 1002;
     private WebView webView;
     private ValueCallback<Uri[]> fileChooserCallback;
+    private PermissionRequest pendingCameraRequest;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -51,6 +56,7 @@ public class MainActivity extends Activity {
         settings.setAllowContentAccess(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setMediaPlaybackRequiresUserGesture(false);
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
 
         final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
@@ -99,6 +105,33 @@ public class MainActivity extends Activity {
                 }
                 return true;
             }
+
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                if (request == null) return;
+                boolean needsCamera = false;
+                String[] resources = request.getResources();
+                if (resources != null) {
+                    for (String resource : resources) {
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) {
+                            needsCamera = true;
+                            break;
+                        }
+                    }
+                }
+                if (!needsCamera) {
+                    request.deny();
+                    return;
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                        && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                    if (pendingCameraRequest != null) pendingCameraRequest.deny();
+                    pendingCameraRequest = request;
+                    requestPermissions(new String[]{ Manifest.permission.CAMERA }, CAMERA_PERMISSION_REQUEST);
+                    return;
+                }
+                request.grant(resources);
+            }
         });
 
         webView.setDownloadListener(new DownloadListener() {
@@ -144,6 +177,21 @@ public class MainActivity extends Activity {
         }
         fileChooserCallback.onReceiveValue(results);
         fileChooserCallback = null;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != CAMERA_PERMISSION_REQUEST) return;
+        if (pendingCameraRequest != null) {
+            if (grantResults != null && grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                pendingCameraRequest.grant(pendingCameraRequest.getResources());
+            } else {
+                pendingCameraRequest.deny();
+            }
+            pendingCameraRequest = null;
+        }
     }
 
     private class Bridge {

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ms-app-version" content="1.6.7">
-<meta name="ms-native-version" content="4">
+<meta name="ms-app-version" content="1.6.8">
+<meta name="ms-native-version" content="5">
 <script>
 /* Boot-time silent code updater: if a newer index.html was downloaded into
    localStorage, run that copy instead of the one bundled in the APK. */
@@ -1069,6 +1069,14 @@ html[data-theme="midnight"] .decor-midnight { display: block; }
   vertical-align: -2px; animation: ms-spin .7s linear infinite;
 }
 @keyframes ms-spin { to { transform: rotate(360deg); } }
+.digital-camera-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: #05070f; border: 1px solid var(--line); }
+.digital-camera-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; background: #05070f; }
+.digital-camera-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; color: #fff; font: 700 11px/1.5 var(--font-body); background: rgba(5, 7, 15, .55); pointer-events: none; }
+.digital-camera-overlay[hidden] { display: none; }
+.digital-recent { display: flex; align-items: center; gap: 10px; }
+.digital-recent-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.digital-recent-info strong { font: 800 13px/1.25 var(--font-body); color: var(--ink); }
+.digital-recent-info span { font: 600 10px/1.35 var(--font-body); color: var(--muted); }
 .sheet-close:hover { background: var(--hover-bg); }
 .sheet-close:active { transform: scale(.92); }
 .sheet-close svg { width: 17px; height: 17px; }
@@ -2528,33 +2536,6 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
           <div class="page-head-copy">
             <p class="eyebrow" id="attDateEyebrow">Attendance</p>
             <h1 class="page-title" id="attendanceHeading">Attendance</h1>
-            <p class="lede" id="attLede">Daily student register</p>
-          </div>
-        </section>
-
-        <section class="hero-card att-summary" aria-labelledby="attSummaryLabel">
-          <div class="hero-art" aria-hidden="true">
-            <div class="decor decor-aurora"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="dots"></span></div>
-            <div class="decor decor-midnight"><span class="m-orb"></span><span class="m-ring r1"></span><span class="m-ring r2"></span><span class="m-grid"></span></div>
-          </div>
-          <div class="hero-content">
-            <div class="hero-kicker" id="attSummaryLabel"><i class="live-dot" aria-hidden="true"></i>Today's register</div>
-            <div class="att-summary-main">
-              <p class="hero-amount"><span id="attRate">—</span><span class="unit" id="attRateUnit" hidden>%</span></p>
-              <p class="att-summary-note"><strong><span id="attOnCampus">0</span> <small>of <span id="attTotal">0</span></small></strong>on campus</p>
-            </div>
-            <div class="att-stack" id="attStack" role="img" aria-label="No attendance marked yet">
-              <span class="seg-present" style="width: 0%"></span>
-              <span class="seg-late" style="width: 0%"></span>
-              <span class="seg-absent" style="width: 0%"></span>
-              <span class="seg-leave" style="width: 0%"></span>
-            </div>
-            <div class="att-summary-grid">
-              <div><span class="att-key present"><i aria-hidden="true"></i>Present</span><strong id="attPresent">0</strong></div>
-              <div><span class="att-key late"><i aria-hidden="true"></i>Late</span><strong id="attLate">0</strong></div>
-              <div><span class="att-key absent"><i aria-hidden="true"></i>Absent</span><strong id="attAbsent">0</strong></div>
-              <div><span class="att-key leave"><i aria-hidden="true"></i>Leave</span><strong id="attLeave">0</strong></div>
-            </div>
           </div>
         </section>
 
@@ -2568,6 +2549,7 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
         <div class="seg-control" role="group" aria-label="Attendance view">
           <button type="button" class="seg-btn is-active" data-att-view="daily" aria-pressed="true">Daily</button>
           <button type="button" class="seg-btn" data-att-view="monthly" aria-pressed="false">Monthly</button>
+          <button type="button" class="seg-btn" data-att-view="digital" aria-pressed="false">Digital</button>
         </div>
 
         <div id="attDailyPanel">
@@ -2575,7 +2557,10 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
 
         <div class="att-toolbar">
           <p class="list-count" id="attCount" aria-live="polite">Showing 16 sample students</p>
-          <button type="button" class="text-btn" id="attMarkAllBtn" title="Marks every student currently shown as present">Mark all present</button>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+            <button type="button" class="text-btn" id="attMarkAllBtn" title="Marks every student currently shown as present">Mark all present</button>
+            <button type="button" class="btn-primary btn-compact" id="attSaveBtn">Save attendance</button>
+          </div>
         </div>
 
         <section class="card att-list-card" id="attListCard" aria-label="Student register">
@@ -2593,6 +2578,8 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
         </div>
 
         <div id="attMonthlyPanel" hidden>
+          <div class="filter-chips" id="attMonthlyClassFilters" role="group" aria-label="Filter monthly register by class" style="margin-bottom:6px"></div>
+          <div class="filter-chips" id="attMonthlySectionFilters" role="group" aria-label="Filter monthly register by section" style="margin-bottom:8px"></div>
           <div class="att-month-bar">
             <label for="attMonth">Month</label>
             <input id="attMonth" type="month">
@@ -2601,6 +2588,32 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
             <div id="attMonthlyList"></div>
           </section>
           <p class="mini-empty" id="attMonthlyEmpty" hidden>No attendance records for this month.</p>
+        </div>
+
+        <div id="attDigitalPanel" hidden>
+          <section class="card" style="padding:12px;margin-bottom:10px">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px">
+              <div><h2 style="margin:0;font:800 15px/1.2 var(--font-display)">Scan student card</h2><p class="form-note" style="margin-top:4px">Point the camera at the QR code on a student card. The student is marked present for today.</p></div>
+              <span class="chip chip-neutral" id="attDigitalStatus">Camera off</span>
+            </div>
+            <div class="digital-camera-wrap">
+              <video id="attDigitalVideo" playsinline muted></video>
+              <div class="digital-camera-overlay" id="attCameraOverlay">Tap “Start camera” to scan cards</div>
+            </div>
+            <div class="receipt-actions" style="margin:10px 0 8px">
+              <button type="button" class="btn-primary btn-compact" data-att-digital-start>Start camera</button>
+              <button type="button" class="btn-secondary btn-compact" data-att-digital-stop>Stop</button>
+            </div>
+            <div class="field"><label for="attDigitalManual">Or enter student ID / card token</label>
+              <div style="display:flex;gap:8px"><input id="attDigitalManual" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="e.g. STU-AB12-CD34"><button type="button" class="btn-secondary btn-compact" data-att-digital-manual>Mark present</button></div>
+            </div>
+            <p class="field-error" id="errDigital" hidden></p>
+            <p class="form-note" id="attDigitalHint" style="margin-top:6px"></p>
+          </section>
+          <section class="card" id="attRecentCard" style="padding:12px">
+            <h2 style="margin:0 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Recent attendance</h2>
+            <div id="attRecentBody"><p class="mini-empty">No student card scanned yet.</p></div>
+          </section>
         </div>
 
         <p class="screen-end"><span class="sync-dot" aria-hidden="true"></span>Attendance register · Synced with your school workspace</p>
@@ -3277,6 +3290,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     feeMonth: '',
     chartMonth: '',
     attClass: 'all',
+    attSection: 'all',
     attDate: '',
     attView: 'daily',
     attMonth: '',
@@ -5613,7 +5627,6 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     setText('greetLede', `Here's what's happening at ${schoolName} today.`);
     setHTML('heroLabel', `<i class="live-dot" aria-hidden="true"></i>Fee collection · ${esc(monthName(currentMonthKey()))}`);
     setText('attDateEyebrow', `Attendance · ${formatLongDate(todayISO())}`);
-    setText('attLede', `Daily student register · ${SESSION_NAME}`);
     setText('dashAttSub', `Students · ${formatDayDate(todayISO())}`);
     applyBrandLogo();
   }
@@ -7572,6 +7585,23 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   function syncAttendanceChips() {
     $$('[data-att-class]').forEach((chip) => { const on = chip.dataset.attClass === state.attClass; chip.classList.toggle('is-active', on); chip.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
+  function attendanceSectionChoices() {
+    if (state.attClass !== 'all' && CLASS_MAP[state.attClass]) return (classMeta(state.attClass).sections || []).slice();
+    const set = new Set();
+    CLASSES.forEach((c) => (c.sections || []).forEach((sec) => set.add(sec)));
+    return Array.from(set).sort();
+  }
+  function renderMonthlyAttendanceFilters() {
+    const classWrap = $('#attMonthlyClassFilters'); const sectionWrap = $('#attMonthlySectionFilters');
+    if (!classWrap || !sectionWrap) return;
+    if (state.attClass !== 'all' && !CLASS_MAP[state.attClass]) state.attClass = 'all';
+    const classItems = [{ id: 'all', name: 'All' }, ...CLASSES];
+    classWrap.innerHTML = classItems.map((c) => { const on = state.attClass === c.id; return `<button type="button" class="filter-chip${on ? ' is-active' : ''}" data-att-month-class="${esc(c.id)}" aria-pressed="${on}">${esc(c.name)}</button>`; }).join('');
+    const sections = attendanceSectionChoices();
+    if (state.attSection !== 'all' && !sections.includes(state.attSection)) state.attSection = 'all';
+    sectionWrap.hidden = sections.length === 0;
+    sectionWrap.innerHTML = sections.length ? [{ id: 'all', name: 'All sections' }, ...sections.map((sec) => ({ id: sec, name: `Section ${sec}` }))].map((sec) => { const on = state.attSection === sec.id; return `<button type="button" class="filter-chip${on ? ' is-active' : ''}" data-att-month-section="${esc(sec.id)}" aria-pressed="${on}">${esc(sec.name)}</button>`; }).join('') : '';
+  }
   function visibleAttendanceStudents() {
     const list = sortStudents(students);
     if (state.attClass === 'all') return list;
@@ -7613,13 +7643,14 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     }
     if (markAllBtn) markAllBtn.disabled = isEmpty;
   }
-  function monthlyAttendanceData(month, classId) {
+  function monthlyAttendanceData(month, classId, section) {
     const latest = new Map();
     (rawData.studentAttendance || []).forEach((r) => {
       if (!r || !ATT_STATUS_META[r.status] || !getStudent(r.studentId)) return;
       const date = String(r.date || '').slice(0, 10);
       if (!date || date.slice(0, 7) !== month) return;
       if (classId && classId !== 'all' && r.classId !== classId) return;
+      if (section && section !== 'all' && r.section !== section) return;
       const key = r.studentId + '|' + date;
       const ts = Date.parse(r.updatedAt || r.createdAt || '') || 0;
       const prev = latest.get(key);
@@ -7630,7 +7661,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       if (!counts.has(rec.studentId)) counts.set(rec.studentId, { present: 0, late: 0, absent: 0, leave: 0 });
       counts.get(rec.studentId)[rec.status] += 1;
     });
-    const baseList = sortStudents(classId && classId !== 'all' ? students.filter((s) => s.classId === classId) : students);
+    const baseList = sortStudents(students.filter((s) => (!classId || classId === 'all' || s.classId === classId) && (!section || section === 'all' || s.section === section)));
     const list = baseList.map((s) => {
       const c = counts.get(s.id) || { present: 0, late: 0, absent: 0, leave: 0 };
       const denom = c.present + c.late + c.absent;
@@ -7642,13 +7673,13 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   function renderAttendanceMonthly() {
     const listEl = $('#attMonthlyList'); if (!listEl) return;
     const month = /^\d{4}-\d{2}$/.test(state.attMonth || '') ? state.attMonth : currentMonthKey();
-    const data = monthlyAttendanceData(month, state.attClass);
+    const data = monthlyAttendanceData(month, state.attClass, state.attSection);
     const card = $('#attMonthlyCard'); const empty = $('#attMonthlyEmpty');
     const show = data.hasAny && data.list.length > 0;
     if (card) card.hidden = !show;
     if (empty) {
       empty.hidden = show;
-      empty.textContent = data.hasAny ? 'There are no students in this class for this month.' : `No attendance records for ${monthLabel(month)}${state.attClass !== 'all' ? ` · ${classMeta(state.attClass).name}` : ''}.`;
+      empty.textContent = data.hasAny ? 'There are no students in this class for this month.' : `No attendance records for ${monthLabel(month)}${state.attClass !== 'all' ? ` · ${classMeta(state.attClass).name}` : ''}${state.attSection !== 'all' ? ` · Section ${state.attSection}` : ''}.`;
     }
     if (!show) { listEl.innerHTML = ''; return; }
     listEl.innerHTML = `
@@ -7658,7 +7689,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   function exportAttendanceCsv() {
     if (state.attView === 'monthly') {
       const month = state.attMonth || currentMonthKey();
-      const data = monthlyAttendanceData(month, state.attClass);
+      const data = monthlyAttendanceData(month, state.attClass, state.attSection);
       if (!data.hasAny) { showToast(`No attendance records to export for ${monthLabel(month)}.`); return; }
       const rows = data.list.map((x) => [studentName(x.student), classLabel(x.student), x.present, x.late, x.absent, x.leave, x.rate === null ? '' : x.rate]);
       if (downloadCsvFile(`attendance-month-${month}.csv`, ['Student', 'Class', 'Present', 'Late', 'Absent', 'Leave', 'Attendance %'], rows)) showToast(`Attendance report for ${monthLabel(month)} exported.`);
@@ -7698,43 +7729,33 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   }
   function renderAttendanceSummaryCard() {
     const day = attendanceDate();
-    const st = getAttendanceStatsForDate(day);
-    const total = students.length;
-    const rateKnown = st.rate !== null;
     setText('attDateEyebrow', `Attendance · ${formatLongDate(day)}`);
-    setHTML('attSummaryLabel', `<i class="live-dot" aria-hidden="true"></i>${day === todayISO() ? "Today's register" : 'Register'} · ${esc(formatDayDate(day))}`);
-    setText('attRate', rateKnown ? st.rate.toFixed(1) : '—');
-    const unit = $('#attRateUnit'); if (unit) unit.hidden = !rateKnown;
-    setText('attOnCampus', String(st.onCampus));
-    setText('attTotal', String(total));
-    setText('attPresent', String(st.present));
-    setText('attLate', String(st.late));
-    setText('attAbsent', String(st.absent));
-    setText('attLeave', String(st.leave));
-    const stack = $('#attStack');
-    if (stack) {
-      const pct = (n) => (total > 0 ? (n / total) * 100 : 0).toFixed(2);
-      const segs = { present: st.present, late: st.late, absent: st.absent, leave: st.leave };
-      Object.entries(segs).forEach(([key, value]) => { const seg = stack.querySelector(`.seg-${key}`); if (seg) seg.style.width = `${pct(value)}%`; });
-      stack.setAttribute('aria-label', rateKnown
-        ? `${st.rate.toFixed(1)} percent attendance: ${st.present} present, ${st.late} late, ${st.absent} absent, ${st.leave} on leave`
-        : (st.hasData ? `Attendance marked: ${st.present} present, ${st.late} late, ${st.absent} absent, ${st.leave} on leave` : `No attendance marked yet for ${formatLongDate(day)}`));
-    }
   }
+  let digitalStream = null;
+  let digitalStarting = false;
+  let digitalScanTimer = null;
+  let digitalDetector = null;
+  let digitalScanning = false;
+  let digitalLastCode = '';
+  let digitalLastAt = 0;
   function renderAttendanceScreen() {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(state.attDate || '') || state.attDate > todayISO()) state.attDate = todayISO();
     if (!/^\d{4}-\d{2}$/.test(state.attMonth || '')) state.attMonth = attendanceDate().slice(0, 7);
-    if (!['daily', 'monthly'].includes(state.attView)) state.attView = 'daily';
+    if (!['daily', 'monthly', 'digital'].includes(state.attView)) state.attView = 'daily';
     const dateEl = $('#attDate'); if (dateEl) { dateEl.max = todayISO(); dateEl.value = attendanceDate(); }
     const monthEl = $('#attMonth'); if (monthEl) { monthEl.max = currentMonthKey(); monthEl.value = state.attMonth; }
     renderAttendanceFilters();
+    renderMonthlyAttendanceFilters();
     renderAttendance();
     renderAttendanceMonthly();
     renderAttendanceSummaryCard();
-    const daily = $('#attDailyPanel'); const monthly = $('#attMonthlyPanel');
+    const daily = $('#attDailyPanel'); const monthly = $('#attMonthlyPanel'); const digital = $('#attDigitalPanel');
     if (daily) daily.hidden = state.attView !== 'daily';
     if (monthly) monthly.hidden = state.attView !== 'monthly';
+    if (digital) digital.hidden = state.attView !== 'digital';
     $$('[data-att-view]').forEach((btn) => { const on = btn.dataset.attView === state.attView; btn.classList.toggle('is-active', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if (state.attView === 'digital') { if (!digitalStream && !digitalStarting) startDigitalCamera(); }
+    else stopDigitalCamera();
   }
   function updateAttendanceSummariesLive() {
     renderAttendanceSummaryCard();
@@ -7762,8 +7783,125 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     showToast(`${scope} marked present`);
     saveCurrentDatasets(['studentAttendance'], 'Student attendance marked');
   }
+  function saveAttendanceNow() {
+    saveCurrentDatasets(['studentAttendance'], 'Student attendance saved');
+    showToast(`Attendance saved for ${formatDate(attendanceDate())}.`);
+  }
+  function findStudentByCardCode(code) {
+    const norm = String(code || '').trim().replace(/^\"|\"$/g, '').toUpperCase();
+    if (!norm) return null;
+    return students.find((s) => {
+      const raw = s._raw || {};
+      const values = [s.qr, raw.qr, s.id, raw.id, s.admissionNo, raw.idNo].filter(Boolean).map((v) => String(v).trim().toUpperCase());
+      return values.includes(norm);
+    }) || null;
+  }
+  function showDigitalRecent(stu, already) {
+    const body = $('#attRecentBody'); if (!body) return;
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    body.innerHTML = `<div class="digital-recent">
+      <span class="student-avatar ${esc(stu.tint || '')}" aria-hidden="true">${studentAvatarInner(stu)}</span>
+      <div class="digital-recent-info">
+        <strong>${esc(studentName(stu))}</strong>
+        <span>${esc(classLabel(stu))}${stu.roll ? ` · Roll ${esc(stu.roll)}` : ''}</span>
+        <span>${already ? 'Already present today' : 'Marked present'} · ${esc(time)}</span>
+      </div>
+      <span class="chip chip-good">Present</span>
+    </div>`;
+  }
+  function handleDigitalScan(rawCode) {
+    const code = String(rawCode || '').trim();
+    if (!code) return;
+    const err = $('#errDigital'); if (err) err.hidden = true;
+    const stu = findStudentByCardCode(code);
+    if (!stu) {
+      if (err) { err.textContent = `Student card not recognized: ${code}`; err.hidden = false; }
+      showToast('Student card not recognized.');
+      return;
+    }
+    const today = todayISO();
+    const already = getAttendanceStatusOn(stu.id, today) === 'present';
+    if (!already) {
+      setAttendanceRecord(stu.id, 'present', today);
+      if (attendanceDate() === today) updateAttendanceRow(stu.id);
+      updateAttendanceSummariesLive();
+      saveCurrentDatasets(['studentAttendance'], 'Student attendance marked');
+    }
+    showDigitalRecent(stu, already);
+    showToast(already ? `${studentName(stu)} is already present today.` : `${studentName(stu)} marked present.`);
+  }
+  function setDigitalStatus(text, cls) {
+    const el = $('#attDigitalStatus'); if (!el) return;
+    el.textContent = text; el.className = `chip ${cls || 'chip-neutral'}`;
+  }
+  function setDigitalOverlay(text) {
+    const el = $('#attCameraOverlay'); if (!el) return;
+    if (!text) { el.hidden = true; return; }
+    el.textContent = text; el.hidden = false;
+  }
+  async function startDigitalCamera() {
+    if (digitalStream || digitalStarting) return;
+    const video = $('#attDigitalVideo'); if (!video) return;
+    digitalStarting = true;
+    setDigitalStatus('Starting…', 'chip-neutral');
+    setDigitalOverlay('Starting camera…');
+    const err = $('#errDigital'); if (err) err.hidden = true;
+    const hint = $('#attDigitalHint'); if (hint) hint.textContent = '';
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('This device does not support camera access. Use the manual student ID field below.');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+      digitalStream = stream;
+      video.srcObject = stream; video.muted = true; try { video.setAttribute('playsinline', ''); } catch (eAttr) { /* ignore */ }
+      try { await video.play(); } catch (ePlay) { /* ignore */ }
+      setDigitalOverlay('Point the QR code on the student card at the camera');
+      if (typeof window.BarcodeDetector === 'function') {
+        try { digitalDetector = new window.BarcodeDetector({ formats: ['qr_code'] }); }
+        catch (eDet) { try { digitalDetector = new window.BarcodeDetector(); } catch (eDet2) { digitalDetector = null; } }
+      }
+      if (digitalDetector) {
+        setDigitalStatus('Scanning', 'chip-good');
+        digitalScanTimer = setInterval(scanDigitalFrame, 350);
+      } else {
+        setDigitalStatus('Camera ready', 'chip-neutral');
+        if (hint) hint.textContent = 'Automatic QR scanning is not available in this WebView. Use the manual student ID / card token field below.';
+        setDigitalOverlay('Automatic scanning unavailable — enter the card ID below');
+      }
+    } catch (eCam) {
+      digitalStream = null;
+      setDigitalStatus('Camera off', 'chip-neutral');
+      setDigitalOverlay('Camera permission is needed to scan student cards');
+      if (err) { err.textContent = (eCam && eCam.message) ? eCam.message : 'Could not start the camera.'; err.hidden = false; }
+    } finally { digitalStarting = false; }
+  }
+  function stopDigitalCamera() {
+    if (digitalScanTimer) { clearInterval(digitalScanTimer); digitalScanTimer = null; }
+    if (digitalStream) { try { digitalStream.getTracks().forEach((t) => t.stop()); } catch (eStop) { /* ignore */ } digitalStream = null; }
+    const video = $('#attDigitalVideo'); if (video) video.srcObject = null;
+    digitalDetector = null; digitalScanning = false;
+    const status = $('#attDigitalStatus'); if (status) { status.textContent = 'Camera off'; status.className = 'chip chip-neutral'; }
+    setDigitalOverlay('Tap “Start camera” to scan cards');
+  }
+  async function scanDigitalFrame() {
+    if (!digitalStream || !digitalDetector || digitalScanning) return;
+    const video = $('#attDigitalVideo'); if (!video || video.readyState < 2) return;
+    digitalScanning = true;
+    try {
+      const codes = await digitalDetector.detect(video);
+      if (codes && codes.length) {
+        const code = String(codes[0].rawValue || '').trim();
+        if (code) {
+          const now = Date.now();
+          if (code !== digitalLastCode || now - digitalLastAt > 2500) {
+            digitalLastCode = code; digitalLastAt = now;
+            handleDigitalScan(code);
+          }
+        }
+      }
+    } catch (eScan) { /* ignore frame errors */ }
+    finally { digitalScanning = false; }
+  }
   function resetAttendanceFilter(options = {}) {
-    state.attClass = 'all'; syncAttendanceChips(); renderAttendance();
+    state.attClass = 'all'; state.attSection = 'all'; syncAttendanceChips(); renderMonthlyAttendanceFilters(); renderAttendance(); renderAttendanceMonthly();
     if (options.focusMarkAll) { const btn = $('#attMarkAllBtn'); if (btn) btn.focus({ preventScroll: true }); }
   }
 
@@ -9806,14 +9944,28 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (target.closest('[data-cloud-reset-password]')) { cloudResetPassword(target.closest('[data-cloud-reset-password]')); return; }
 
     const attClassChip = target.closest('[data-att-class]');
-    if (attClassChip) { state.attClass = attClassChip.dataset.attClass; syncAttendanceChips(); renderAttendance(); renderAttendanceMonthly(); return; }
+    if (attClassChip) { state.attClass = attClassChip.dataset.attClass; state.attSection = 'all'; syncAttendanceChips(); renderMonthlyAttendanceFilters(); renderAttendance(); renderAttendanceMonthly(); return; }
+    const attMonthClassChip = target.closest('[data-att-month-class]');
+    if (attMonthClassChip) { state.attClass = attMonthClassChip.dataset.attMonthClass; state.attSection = 'all'; syncAttendanceChips(); renderMonthlyAttendanceFilters(); renderAttendance(); renderAttendanceMonthly(); return; }
+    const attMonthSectionChip = target.closest('[data-att-month-section]');
+    if (attMonthSectionChip) { state.attSection = attMonthSectionChip.dataset.attMonthSection; renderMonthlyAttendanceFilters(); renderAttendanceMonthly(); return; }
     const attChoice = target.closest('[data-att-mark]');
     if (attChoice) { markAttendance(attChoice.dataset.attId, attChoice.dataset.attMark); return; }
     const attViewBtn = target.closest('[data-att-view]');
-    if (attViewBtn) { state.attView = attViewBtn.dataset.attView === 'monthly' ? 'monthly' : 'daily'; renderAttendanceScreen(); return; }
+    if (attViewBtn) { const v = attViewBtn.dataset.attView; state.attView = ['daily', 'monthly', 'digital'].includes(v) ? v : 'daily'; if (state.attView === 'digital') { state.attDate = todayISO(); state.attMonth = currentMonthKey(); } renderAttendanceScreen(); return; }
     if (target.closest('#attTodayBtn')) { state.attDate = todayISO(); state.attMonth = currentMonthKey(); renderAttendanceScreen(); return; }
     if (target.closest('#attExportBtn')) { exportAttendanceCsv(); return; }
     if (target.closest('#attMarkAllBtn')) { markAllShownPresent(); return; }
+    if (target.closest('#attSaveBtn')) { saveAttendanceNow(); return; }
+    if (target.closest('[data-att-digital-start]')) { startDigitalCamera(); return; }
+    if (target.closest('[data-att-digital-stop]')) { stopDigitalCamera(); return; }
+    const digitalManualBtn = target.closest('[data-att-digital-manual]');
+    if (digitalManualBtn) {
+      const input = $('#attDigitalManual'); const code = input ? String(input.value || '').trim() : '';
+      if (!code) { showToast('Enter a student ID or card token.'); return; }
+      handleDigitalScan(code); if (input) input.value = '';
+      return;
+    }
     if (target.closest('#attClearFilters')) { resetAttendanceFilter({ focusMarkAll: true }); return; }
 
     const actionEl = target.closest('[data-action]');
