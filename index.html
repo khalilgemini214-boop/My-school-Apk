@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ms-app-version" content="1.2.0">
-<meta name="ms-native-version" content="1">
+<meta name="ms-app-version" content="1.3.0">
+<meta name="ms-native-version" content="2">
 <script>
 /* Boot-time silent code updater: if a newer index.html was downloaded into
    localStorage, run that copy instead of the one bundled in the APK. */
@@ -2700,6 +2700,11 @@ This typically indicates that your device does not have a healthy Internet conne
 
   var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
   var translating = false;
+  var origText = new WeakMap();
+  var trackedText = new Set();
+  var origAttr = new WeakMap();
+  var trackedEls = new Set();
+
   function translateDom(root) {
     if (!isUr() || !root || translating) return;
     translating = true;
@@ -2711,9 +2716,18 @@ This typically indicates that your device does not have a healthy Internet conne
         for (var i = 0; i < nodes.length; i += 1) {
           node = nodes[i];
           var v = node.nodeValue;
-          if (!v || !hasLatin(v) || skipEl(node.parentElement)) continue;
-          var nv = translateText(v);
-          if (nv !== v) node.nodeValue = nv;
+          if (!v || skipEl(node.parentElement)) continue;
+          var rec = origText.get(node);
+          var base = (rec && rec.translated === v) ? rec.original : v;
+          if (!hasLatin(base)) { if (rec) origText.delete(node); continue; }
+          var out = translateText(base);
+          if (out !== base) {
+            if (!rec || rec.translated !== v || rec.original !== base) {
+              origText.set(node, { original: base, translated: out });
+              trackedText.add(node);
+            }
+            if (node.nodeValue !== out) node.nodeValue = out;
+          } else if (rec) { origText.delete(node); }
         }
       }
       var els = [];
@@ -2727,12 +2741,43 @@ This typically indicates that your device does not have a healthy Internet conne
         if (skipEl(el)) continue;
         for (var a = 0; a < ATTRS.length; a += 1) {
           var kind = ATTRS[a]; var val = el.getAttribute(kind);
-          if (!val || !hasLatin(val)) continue;
-          var nv2 = translateText(val);
-          if (nv2 !== val) el.setAttribute(kind, nv2);
+          if (!val) continue;
+          var amap = origAttr.get(el) || {};
+          var arec = amap[kind];
+          var abase = (arec && arec.translated === val) ? arec.original : val;
+          if (!hasLatin(abase)) continue;
+          var aout = translateText(abase);
+          if (aout !== abase) {
+            if (!arec || arec.translated !== val || arec.original !== abase) {
+              amap[kind] = { original: abase, translated: aout };
+              origAttr.set(el, amap);
+              trackedEls.add(el);
+            }
+            if (val !== aout) el.setAttribute(kind, aout);
+          } else if (arec) { delete amap[kind]; }
         }
       }
     } finally { translating = false; }
+  }
+
+  function restoreDom() {
+    trackedText.forEach(function (node) {
+      var rec = origText.get(node);
+      if (rec && node.nodeValue === rec.translated) node.nodeValue = rec.original;
+      origText.delete(node);
+    });
+    trackedText.clear();
+    trackedEls.forEach(function (el) {
+      var amap = origAttr.get(el);
+      if (amap) {
+        ATTRS.forEach(function (kind) {
+          var rec = amap[kind];
+          if (rec && el.getAttribute(kind) === rec.translated) el.setAttribute(kind, rec.original);
+        });
+      }
+      origAttr.delete(el);
+    });
+    trackedEls.clear();
   }
 
   function updateLangButtons() {
@@ -2759,8 +2804,12 @@ This typically indicates that your device does not have a healthy Internet conne
   function toggleUiLang() {
     uiLang = isUr() ? 'en' : 'ur';
     try { localStorage.setItem(LANG_KEY, uiLang); } catch (e) { /* ignore */ }
+    if (uiLang === 'en') restoreDom();
     applyDocLang();
-    location.reload();
+    try { window.dispatchEvent(new CustomEvent('mslangchange', { detail: { lang: uiLang } })); } catch (e) { /* ignore */ }
+    if (uiLang === 'ur') translateDom(document.body);
+    setTimeout(function () { if (isUr()) translateDom(document.body); }, 30);
+    updateLangButtons();
   }
 
   var pending = false;
@@ -3563,23 +3612,69 @@ This typically indicates that your device does not have a healthy Internet conne
     return null;
   }
 
-  async function enterSession(user) {
+  function cachedWorkspaceFor(profile, directory) {
+    const flat = flattenDirectory(directory);
+    if (flat.length) return flat.find((w) => w.schoolId === profile.schoolId && w.campusId === profile.campusId) || flat[0];
+    if (profile.schoolId && profile.campusId) {
+      return {
+        schoolId: profile.schoolId, campusId: profile.campusId,
+        schoolName: profile.schoolName || profile.schoolId,
+        campusName: profile.campusName || profile.campusId
+      };
+    }
+    return null;
+  }
+
+  function scheduleProfileRefresh(user, cachedProfile) {
+    if (!user || !cachedProfile) return;
+    setTimeout(async () => {
+      try {
+        const sdk = fb();
+        const snap = await sdk.getDoc(sdk.doc(cloud.db, 'users', user.uid));
+        if (!snap.exists()) return;
+        const latest = normalizeProfile(user, snap.data());
+        if (!latest.role || latest.active === false || latest.onboarding === true) return;
+        const cached = readProfileCache(user.uid) || {};
+        const changed = ['name', 'role', 'schoolId', 'campusId', 'email', 'active', 'classId', 'section']
+          .some((k) => String(latest[k] == null ? '' : latest[k]) !== String(cached[k] == null ? '' : cached[k]));
+        if (!changed) return;
+        writeProfileCache(latest);
+        if (!cloud.user || cloud.user.uid !== user.uid) return;
+        await enterSession(user, true);
+        showApp();
+      } catch (err) { /* keep the cached session */ }
+    }, 400);
+  }
+
+  async function enterSession(user, fromRefresh) {
     const sdk = fb();
-    let rawProfile = null;
-    try {
-      const snap = await sdk.getDoc(sdk.doc(cloud.db, 'users', user.uid));
-      if (snap.exists()) rawProfile = snap.data();
-    } catch (err) { rawProfile = null; }
-    if (!rawProfile) rawProfile = readProfileCache(user.uid);
+    let rawProfile = readProfileCache(user.uid);
+    const usedCacheProfile = !!rawProfile;
+    if (!rawProfile) {
+      try {
+        const snap = await sdk.getDoc(sdk.doc(cloud.db, 'users', user.uid));
+        if (snap.exists()) rawProfile = snap.data();
+      } catch (err) { rawProfile = null; }
+    }
     if (!rawProfile) throw new Error('NO_PROFILE');
     const profile = normalizeProfile(user, rawProfile || {});
     if (!profile.role) throw new Error('NO_PROFILE');
     if (profile.active === false) throw new Error('INACTIVE');
     if (profile.onboarding === true) throw new Error('NO_PROFILE');
     if (profile.role !== 'Super Admin' && (!profile.schoolId || !profile.campusId)) throw new Error('NO_CAMPUS');
-    const directory = profile.role === 'Super Admin' ? await getDirectory() : { schools: [] };
-    const ws = await chooseWorkspace(profile, directory);
+
+    let directory = { schools: [] };
+    let ws = null;
+    if (usedCacheProfile) {
+      if (profile.role === 'Super Admin') directory = readDirectoryCache();
+      ws = cachedWorkspaceFor(profile, directory);
+    }
+    if (!ws) {
+      if (profile.role === 'Super Admin') directory = await getDirectory();
+      ws = await chooseWorkspace(profile, directory);
+    }
     if (!ws) throw new Error('NO_CAMPUS');
+
     cloud.user = user; cloud.profile = profile; cloud.workspace = ws; cloud.directory = directory;
     writeProfileCache(profile);
     if (directory.schools.length) writeDirectoryCache(directory);
@@ -3587,6 +3682,7 @@ This typically indicates that your device does not have a healthy Internet conne
     autoSyncAttempts = 0;
     await loadWorkspace(profile, ws, { resetUi: true });
     if (profile.email) writeLastEmail(profile.email);
+    if (usedCacheProfile && !fromRefresh) scheduleProfileRefresh(user, profile);
   }
 
   function showApp() {
@@ -4288,33 +4384,69 @@ This typically indicates that your device does not have a healthy Internet conne
     return raw;
   }
 
+  async function backgroundRefreshWorkspace(profile, ws) {
+    if (fetchBusy || syncBusy || navigator.onLine === false || pendingCount() > 0) return;
+    const prevV2 = cloneJson(cloud.v2);
+    const prevMeta = cloneJson(cloud.meta);
+    try {
+      const res = await fetchV2Workspace(profile, ws, { forceFull: false });
+      if (cloud.workspace !== ws || cloud.profile !== profile) return;
+      if (pendingCount() > 0 || fetchBusy || syncBusy) {
+        cloud.v2 = prevV2; cloud.meta = prevMeta; writeWsCache();
+        return;
+      }
+      rawData = rebuildRawDataFromV2(profile);
+      applyWorkspaceData(profile, ws, { preserveUi: true });
+      writeWsCache();
+      updateSyncStatusUI();
+      updateFetchUI();
+      if (res.migrated) scheduleAutoSync(350);
+    } catch (err) {
+      if (cloud.workspace === ws && cloud.profile === profile) {
+        cloud.v2 = prevV2; cloud.meta = prevMeta; writeWsCache();
+      }
+    }
+  }
+
   async function loadWorkspace(profile, ws, options = {}) {
     clearAutoSync();
     resetCloudData();
     const cache = readWsCache(ws, profile);
-    let usedCache = false; let fetched = false; let migrated = false; let fetchError = null;
-    if (cache) { loadV2FromCache(cache); usedCache = true; }
-    const hadPending = pendingCount() > 0;
-    if (navigator.onLine !== false && !hadPending) {
-      try {
-        const res = await fetchV2Workspace(profile, ws, { forceFull: !usedCache });
-        fetched = true; migrated = !!res.migrated;
-      } catch (err) { fetchError = err; }
+    if (cache) {
+      /* Instant start: paint the saved workspace first, then refresh in the background. */
+      loadV2FromCache(cache);
+      const hadPending = pendingCount() > 0;
+      rawData = rebuildRawDataFromV2(profile);
+      applyWorkspaceData(profile, ws, { preserveUi: options.preserveUi === true });
+      writeWsCache();
+      updateSyncStatusUI();
+      updateFetchUI();
+      if (pendingCount() > 0) scheduleAutoSync(900);
+      if (hadPending) {
+        setTimeout(() => { if (cloud.workspace === ws) { const n = pendingCount(); showToast(`${n} unsynced change${n === 1 ? '' : 's'} on this device. Tap Sync now to upload.`); } }, 500);
+      } else if (navigator.onLine === false) {
+        setTimeout(() => { if (cloud.workspace === ws) showToast('Showing saved data — connect and tap Fetch for the latest.'); }, 500);
+      } else {
+        setTimeout(() => {
+          if (cloud.workspace === ws && cloud.profile === profile) backgroundRefreshWorkspace(profile, ws);
+        }, 300);
+      }
+      return;
     }
-    if (!usedCache && !fetched) throw new Error('Could not load the school workspace. Check your internet connection and try again.');
+    let fetched = false; let migrated = false;
+    if (navigator.onLine !== false) {
+      try {
+        const res = await fetchV2Workspace(profile, ws, { forceFull: true });
+        fetched = true; migrated = !!res.migrated;
+      } catch (err) { fetched = false; }
+    }
+    if (!fetched) throw new Error('Could not load the school workspace. Check your internet connection and try again.');
     rawData = rebuildRawDataFromV2(profile);
     applyWorkspaceData(profile, ws, { preserveUi: options.preserveUi === true });
     writeWsCache();
     updateSyncStatusUI();
     updateFetchUI();
     if (pendingCount() > 0) scheduleAutoSync(migrated ? 250 : 900);
-    if (!fetched && usedCache && !hadPending) {
-      setTimeout(() => { if (cloud.workspace === ws) showToast('Showing saved data — connect and tap Fetch for the latest.'); }, 500);
-    } else if (hadPending) {
-      setTimeout(() => { if (cloud.workspace === ws) { const n = pendingCount(); showToast(`${n} unsynced change${n === 1 ? '' : 's'} on this device. Tap Sync now to upload.`); } }, 500);
-    } else if (fetchError && usedCache) {
-      setTimeout(() => { if (cloud.workspace === ws) showToast('Showing saved data — cloud refresh failed. Tap Fetch to retry.'); }, 500);
-    }
   }
 
   function chooseDefaultFeeMonth() {
@@ -6545,6 +6677,28 @@ This typically indicates that your device does not have a healthy Internet conne
     updateSyncStatusUI();
     if (cloud.profile && pendingCount()) { autoSyncAttempts = 0; scheduleAutoSync(400); }
   });
+  window.addEventListener('mslangchange', () => {
+    try {
+      if (cloud.profile) {
+        renderWorkspaceHeader();
+        renderAll();
+        syncTabsAndScreens();
+      }
+    } catch (err) { /* ignore */ }
+  });
+  window.__msHandleBack = function () {
+    try {
+      if (state.sheet !== null) { closeSheet(); return true; }
+      if (cloud.profile) {
+        const screens = { dashboard: dashboardScreen, students: studentsScreen, fees: feesScreen, attendance: attendanceScreen };
+        const cur = screens[state.activeTab];
+        if (cur && cur.scrollTop > 0) { cur.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
+        if (state.activeTab !== 'dashboard') { switchTab('dashboard'); return true; }
+        return false;
+      }
+      return false;
+    } catch (err) { return false; }
+  };
   window.addEventListener('offline', () => { updateSyncStatusUI(); });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && cloud.profile && pendingCount()) { autoSyncAttempts = 0; scheduleAutoSync(500); }
