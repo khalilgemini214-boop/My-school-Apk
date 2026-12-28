@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ms-app-version" content="1.6.6">
-<meta name="ms-native-version" content="3">
+<meta name="ms-app-version" content="1.6.7">
+<meta name="ms-native-version" content="4">
 <script>
 /* Boot-time silent code updater: if a newer index.html was downloaded into
    localStorage, run that copy instead of the one bundled in the APK. */
@@ -1021,6 +1021,18 @@ html[data-theme="midnight"] .decor-midnight { display: block; }
 .sheet::-webkit-scrollbar { display: none; }
 .sheet-layer.open .sheet-scrim { opacity: 1; }
 .sheet-layer.open .sheet { transform: translateY(0); }
+.sheet-layer.is-fullscreen { align-items: stretch; }
+.sheet-layer.is-fullscreen .sheet-scrim { display: none; }
+.sheet-layer.is-fullscreen .sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  height: 100%;
+  border-radius: 0;
+  padding-top: calc(14px + env(safe-area-inset-top));
+  box-shadow: none;
+}
+.sheet-layer.is-fullscreen .sheet-handle { display: none; }
 .sheet-handle { width: 40px; height: 4px; border-radius: 999px; background: var(--line-strong); margin: 0 auto 15px; opacity: .85; }
 .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .sheet-kicker { margin: 0 0 5px; font: 800 9.5px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); }
@@ -1043,6 +1055,20 @@ html[data-theme="midnight"] .decor-midnight { display: block; }
   cursor: pointer;
   transition: background-color .2s ease, transform .16s ease;
 }
+.settings-details { border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); margin-top: 14px; overflow: hidden; }
+.settings-details summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 12px 14px; font: 800 10px/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.settings-details summary::-webkit-details-marker { display: none; }
+.settings-details summary::after { content: '▾'; margin-left: auto; font-size: 12px; transition: transform .2s ease; }
+.settings-details[open] summary { color: var(--ink); border-bottom: 1px solid var(--line); }
+.settings-details[open] summary::after { transform: rotate(180deg); }
+.settings-summary-count { font: 800 10px/1 var(--font-body); padding: 3px 7px; border-radius: 999px; background: var(--surface); color: var(--muted); }
+.settings-details-body { padding: 12px; }
+.btn-spinner {
+  display: inline-block; width: 12px; height: 12px; margin-right: 6px;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  vertical-align: -2px; animation: ms-spin .7s linear infinite;
+}
+@keyframes ms-spin { to { transform: rotate(360deg); } }
 .sheet-close:hover { background: var(--hover-bg); }
 .sheet-close:active { transform: scale(.92); }
 .sheet-close svg { width: 17px; height: 17px; }
@@ -4314,7 +4340,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     state.toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
   }
   function setChromeInert(on) { chromeEls.forEach((el) => { if (el) el.toggleAttribute('inert', on); }); }
-  function openSheet(type, html, focusSelector) {
+  function openSheet(type, html, focusSelector, fullscreen) {
     clearTimeout(state.sheetTimer);
     clearTimeout(state.themeCloseTimer);
     toastEl.classList.remove('show');
@@ -4322,6 +4348,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (!sheetLayer.contains(active)) state.lastFocus = (active && active !== document.body) ? active : null;
     state.sheet = type;
     sheetBody.innerHTML = html;
+    sheetLayer.classList.toggle('is-fullscreen', fullscreen === true);
     sheetLayer.hidden = false;
     setChromeInert(true);
     void sheetLayer.offsetWidth;
@@ -4332,6 +4359,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       if (target) target.focus({ preventScroll: true });
     }, 90);
   }
+  function openModuleSheet(type, html, focusSelector) { openSheet(type, html, focusSelector, true); }
   function closeSheet() {
     if (state.sheet === null || sheetLayer.hidden) return;
     state.sheet = null;
@@ -7751,7 +7779,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   function openStaffModuleSheet() {
     if (!isAdmin()) return;
     const list = rawStaffList().sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
-    openSheet('staffModule', `
+    openModuleSheet('staffModule', `
       <div class="sheet-head">
         <div><p class="sheet-kicker">School office</p><h2 class="sheet-title" id="sheetTitle">Staff</h2><p class="sheet-sub">${list.length} staff record${list.length === 1 ? '' : 's'}</p></div>
         <button type="button" class="sheet-close" data-sheet-close aria-label="Close staff">${ICONS.x}</button>
@@ -7897,7 +7925,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (!isAdmin()) return;
     const day = /^\d{4}-\d{2}-\d{2}$/.test(date || '') && date <= todayISO() ? date : todayISO();
     const list = rawStaffList().filter((s) => s.status !== 'inactive').sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
-    openSheet('staffAttendance', `
+    openModuleSheet('staffAttendance', `
       <div class="sheet-head">
         <div><p class="sheet-kicker">Staff register</p><h2 class="sheet-title" id="sheetTitle">Staff attendance</h2></div>
         <button type="button" class="sheet-close" data-sheet-close aria-label="Close staff attendance">${ICONS.x}</button>
@@ -7947,7 +7975,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const sections = classMeta(clsId).sections || ['A'];
     const section = s && sections.includes(s) ? s : sections[0];
     const day = [1,2,3,4,5,6,7].includes(Number(d)) ? Number(d) : 1;
-    openSheet('timetable', `
+    openModuleSheet('timetable', `
       <div class="sheet-head">
         <div><p class="sheet-kicker">Timetable</p><h2 class="sheet-title" id="sheetTitle">Class timetable</h2></div>
         <button type="button" class="sheet-close" data-sheet-close aria-label="Close timetable">${ICONS.x}</button>
@@ -8070,7 +8098,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   function examMarksFor(examId, studentId) { return (rawData.examMarks || []).find((m) => m && m.examId === examId && m.studentId === studentId) || null; }
   function openExamsSheet() {
     const list = (rawData.exams || []).slice().sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
-    openSheet('exams', `
+    openModuleSheet('exams', `
       <div class="sheet-head">
         <div><p class="sheet-kicker">Academics</p><h2 class="sheet-title" id="sheetTitle">Exams &amp; results</h2><p class="sheet-sub">${list.length} exam${list.length === 1 ? '' : 's'}</p></div>
         <button type="button" class="sheet-close" data-sheet-close aria-label="Close exams">${ICONS.x}</button>
@@ -8348,7 +8376,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (!isAdmin()) return;
     const entries = (rawData.accountLedger || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
     const salaryList = (rawData.salaryPayments || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-    openSheet('accounts', `
+    openModuleSheet('accounts', `
       <div class="sheet-head">
         <div><p class="sheet-kicker">Finance</p><h2 class="sheet-title" id="sheetTitle">Expenses &amp; accounts</h2></div>
         <button type="button" class="sheet-close" data-sheet-close aria-label="Close accounts">${ICONS.x}</button>
@@ -8517,7 +8545,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       const hay = normalizeSearch([l.borrowerName, l.borrowerRef, book ? book.title : ''].join(' '));
       return qTokens.every((tok) => hay.includes(tok));
     });
-    openSheet('library', `
+    openModuleSheet('library', `
       <div class="sheet-head">
         <div><p class="sheet-kicker">Library</p><h2 class="sheet-title" id="sheetTitle">Library</h2><p class="sheet-sub">${books.length} title${books.length === 1 ? '' : 's'} · ${loans.filter((l) => l && !l.returnedOn).length} active loan${loans.filter((l) => l && !l.returnedOn).length === 1 ? '' : 's'}</p></div>
         <button type="button" class="sheet-close" data-sheet-close aria-label="Close library">${ICONS.x}</button>
@@ -8629,7 +8657,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   }
   function openCertificatesSheet() {
     const list = (rawData.certificates || []).slice().sort((a, b) => String(b.issuedOn || '').localeCompare(String(a.issuedOn || '')));
-    openSheet('certificates', `
+    openModuleSheet('certificates', `
       <div class="sheet-head"><div><p class="sheet-kicker">Administration</p><h2 class="sheet-title" id="sheetTitle">Certificates</h2><p class="sheet-sub">${list.length} issued</p></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close certificates">${ICONS.x}</button></div>
       <div class="profile-action-row" style="grid-template-columns:1fr;margin-bottom:10px"><button type="button" class="btn-primary btn-compact" data-cert-add>${ICONS.plus} Issue certificate</button></div>
       ${list.length ? `<div class="card student-list-card"><div class="student-list">${list.map((c) => { const s = getStudent(c.studentId); return `<div class="student-row"><span class="student-avatar tile-warn">${esc(initialsOf(s ? studentName(s) : 'C'))}</span><span class="student-info"><span class="student-name">${esc(s ? studentName(s) : 'Student')}</span><span class="student-meta">${esc(c.certNo || '')} · ${esc(certTypeLabel(c.type))} · ${esc(formatDate(c.issuedOn))}</span></span><span class="fee-amount-col"><button type="button" class="btn-secondary btn-compact" data-cert-view="${esc(c.id)}">View</button><button type="button" class="text-btn" data-cert-delete="${esc(c.id)}">Delete</button></span></div>`; }).join('')}</div></div>` : '<p class="mini-empty">No certificates issued yet.</p>'}
@@ -8707,7 +8735,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const st = getFeeStats(currentMonthKey());
     const att = getTodayAttendanceStats();
     const activeLoans = (rawData.libraryLoans || []).filter((l) => l && !l.returnedOn).length;
-    openSheet('reports', `
+    openModuleSheet('reports', `
       <div class="sheet-head"><div><p class="sheet-kicker">School summary</p><h2 class="sheet-title" id="sheetTitle">Reports</h2></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close reports">${ICONS.x}</button></div>
       <div class="kpi-grid" style="grid-template-columns:1fr 1fr;gap:8px">
         <div class="card kpi-card" style="padding:12px"><p class="kpi-label">Students</p><p class="kpi-value">${students.length}</p></div>
@@ -8773,7 +8801,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const classes = Array.isArray(rawData.classes) ? rawData.classes : [];
     const periods = ensurePeriods();
     const subjects = settingsSubjects().join(', ');
-    openSheet('settings', `
+    openModuleSheet('settings', `
       <div class="sheet-head"><div><p class="sheet-kicker">Administration</p><h2 class="sheet-title" id="sheetTitle">Settings</h2></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close settings">${ICONS.x}</button></div>
       <form class="form" id="settingsForm" novalidate>
         <h3 style="margin:4px 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">School identity</h3>
@@ -8785,12 +8813,20 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
         ${photoEditorHTML('logo', settings.logoDataUrl || '', 'logoDataUrl')}
         <p class="form-note" style="margin-bottom:6px">Principal signature (shown on report cards)</p>
         ${photoEditorHTML('sign', settings.principalSignDataUrl || '', 'principalSignDataUrl')}
-        <h3 style="margin:16px 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Classes &amp; sections</h3>
-        <div id="settingsClasses">${classes.map((c) => `<div class="card" data-class-row="${esc(c.id)}" style="padding:10px;margin-bottom:8px"><div class="form-row"><div class="field"><label>Class name</label><input data-class-name type="text" maxlength="30" value="${esc(c.name || '')}"></div><div class="field"><label>Monthly fee</label><input data-class-fee type="text" inputmode="numeric" maxlength="7" value="${toNum(c.monthlyFee ?? c.fee)}"></div></div><div class="field"><label>Sections (comma separated)</label><input data-class-sections type="text" maxlength="60" value="${esc((c.sections || []).join(', '))}"></div><button type="button" class="text-btn" data-remove-class-row>Remove class</button></div>`).join('')}</div>
-        <button type="button" class="btn-secondary btn-compact" data-add-class-row>${ICONS.plus} Add class</button>
-        <h3 style="margin:16px 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Periods &amp; timings</h3>
-        <div id="settingsPeriods">${periods.map((p) => `<div class="card" data-period-row="${esc(p.id)}" style="padding:10px;margin-bottom:8px"><div class="form-row"><div class="field"><label>Label</label><input data-period-label type="text" maxlength="24" value="${esc(p.label || '')}"></div><div class="field"><label>Type</label><div class="select-wrap"><select data-period-type><option value="period"${p.type === 'period' ? ' selected' : ''}>Period</option><option value="break"${p.type === 'break' ? ' selected' : ''}>Break</option><option value="assembly"${p.type === 'assembly' ? ' selected' : ''}>Assembly</option></select></div></div></div><div class="form-row"><div class="field"><label>Start</label><input data-period-start type="time" value="${esc(p.start || '')}"></div><div class="field"><label>End</label><input data-period-end type="time" value="${esc(p.end || '')}"></div></div><button type="button" class="text-btn" data-remove-period-row>Remove period</button></div>`).join('')}</div>
-        <button type="button" class="btn-secondary btn-compact" data-add-period-row>${ICONS.plus} Add period</button>
+        <details class="settings-details">
+          <summary><span>Classes &amp; sections</span><span class="settings-summary-count">${classes.length}</span></summary>
+          <div class="settings-details-body">
+            <div id="settingsClasses">${classes.map((c) => `<div class="card" data-class-row="${esc(c.id)}" style="padding:10px;margin-bottom:8px"><div class="form-row"><div class="field"><label>Class name</label><input data-class-name type="text" maxlength="30" value="${esc(c.name || '')}"></div><div class="field"><label>Monthly fee</label><input data-class-fee type="text" inputmode="numeric" maxlength="7" value="${toNum(c.monthlyFee ?? c.fee)}"></div></div><div class="field"><label>Sections (comma separated)</label><input data-class-sections type="text" maxlength="60" value="${esc((c.sections || []).join(', '))}"></div><button type="button" class="text-btn" data-remove-class-row>Remove class</button></div>`).join('')}</div>
+            <button type="button" class="btn-secondary btn-compact" data-add-class-row>${ICONS.plus} Add class</button>
+          </div>
+        </details>
+        <details class="settings-details">
+          <summary><span>Periods &amp; timings</span><span class="settings-summary-count">${periods.length}</span></summary>
+          <div class="settings-details-body">
+            <div id="settingsPeriods">${periods.map((p) => `<div class="card" data-period-row="${esc(p.id)}" style="padding:10px;margin-bottom:8px"><div class="form-row"><div class="field"><label>Label</label><input data-period-label type="text" maxlength="24" value="${esc(p.label || '')}"></div><div class="field"><label>Type</label><div class="select-wrap"><select data-period-type><option value="period"${p.type === 'period' ? ' selected' : ''}>Period</option><option value="break"${p.type === 'break' ? ' selected' : ''}>Break</option><option value="assembly"${p.type === 'assembly' ? ' selected' : ''}>Assembly</option></select></div></div></div><div class="form-row"><div class="field"><label>Start</label><input data-period-start type="time" value="${esc(p.start || '')}"></div><div class="field"><label>End</label><input data-period-end type="time" value="${esc(p.end || '')}"></div></div><button type="button" class="text-btn" data-remove-period-row>Remove period</button></div>`).join('')}</div>
+            <button type="button" class="btn-secondary btn-compact" data-add-period-row>${ICONS.plus} Add period</button>
+          </div>
+        </details>
         <h3 style="margin:16px 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Subjects &amp; week</h3>
         <div class="field"><label for="setSubjects">Subjects (comma separated)</label><input id="setSubjects" name="subjects" type="text" value="${esc(subjects)}"></div>
         <div class="field"><label for="setWeeklyOff">Weekly off day</label><div class="select-wrap"><select id="setWeeklyOff" name="weeklyOffDay"><option value="none">No weekly off</option>${TT_DAYS.map((d) => `<option value="${d.id}"${Number(settings.weeklyOffDay) === d.id ? ' selected' : ''}>${d.name}</option>`).join('')}</select></div></div>
@@ -8852,7 +8888,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const ws = cloud.workspace || {};
     const selected = encodeURIComponent(ws.schoolId || '') + '|' + encodeURIComponent(ws.campusId || '');
     const schoolOpts = schools.map((s) => `<option value="${esc(s.id)}">${esc(s.name || s.id)}</option>`).join('');
-    openSheet('cloudAdmin', `
+    openModuleSheet('cloudAdmin', `
       <div class="sheet-head"><div><p class="sheet-kicker">Settings</p><h2 class="sheet-title" id="sheetTitle">Cloud &amp; schools</h2></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close cloud admin">${ICONS.x}</button></div>
       <h3 style="margin:4px 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Cloudflare Worker</h3>
       <div class="field"><label for="cloudWorkerUrl">Worker base URL</label><input id="cloudWorkerUrl" type="url" value="${esc(cloudWorkerUrl())}" placeholder="https://myschool-cloud.your-name.workers.dev" autocomplete="off" spellcheck="false"></div>
@@ -8885,7 +8921,18 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     openCloudAdminSheet();
     showToast(`Schools refreshed: ${flattenDirectory(cloud.directory).length} campus${flattenDirectory(cloud.directory).length === 1 ? '' : 'es'}.`);
   }
-  async function cloudAddCampus() {
+  function setButtonBusy(btn, busy, label) {
+    if (!btn) return;
+    if (busy) {
+      if (!btn.dataset.idleHtml) btn.dataset.idleHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span>${esc(label || 'Working…')}`;
+    } else {
+      btn.disabled = false;
+      if (btn.dataset.idleHtml) { btn.innerHTML = btn.dataset.idleHtml; delete btn.dataset.idleHtml; }
+    }
+  }
+  async function cloudAddCampus(btn) {
     if (!isSuperUser()) return;
     const schoolId = String(($('#cloudCampusSchool') || {}).value || '');
     const id = String(($('#cloudCampusId') || {}).value || '').trim().toLowerCase();
@@ -8893,13 +8940,15 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (!/^[a-z0-9][a-z0-9-]{1,29}$/.test(id)) { showToast('Campus ID must be 2–30 lowercase letters, numbers or hyphens.'); return; }
     if (!name) { showToast('Enter the campus name.'); return; }
     try {
+      setButtonBusy(btn, true, 'Creating campus…');
       const sdk = fb(); const now = nowISO();
       await sdk.setDoc(sdk.doc(cloud.db, 'schools', schoolId, 'campuses', id), { schoolId, campusId: id, name, createdAt: now, updatedAt: now, createdBy: cloud.user ? cloud.user.uid : '' });
       await cloudRefreshDirectory();
       showToast(`Campus created: ${name}.`);
     } catch (err) { showToast('Could not create campus: ' + ((err && err.message) || 'request failed')); }
+    finally { setButtonBusy(btn, false); }
   }
-  async function cloudCreateUser() {
+  async function cloudCreateUser(btn) {
     if (!isSuperUser()) return;
     const name = String(($('#cloudUserName') || {}).value || '').trim();
     const email = String(($('#cloudUserEmail') || {}).value || '').trim();
@@ -8914,38 +8963,405 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const ws = flattenDirectory(cloud.directory).find((w) => w.schoolId === schoolId && w.campusId === campusId);
     if (!ws) { showToast('Select a valid campus.'); return; }
     try {
+      setButtonBusy(btn, true, 'Creating account…');
       await callCloudWorker('/api/admin/create-user', { name, email, password, role, schoolId, campusId, schoolName: ws.schoolName, campusName: ws.campusName });
       showToast(`Account created: ${email}.`);
     } catch (err) { showToast('Account creation failed: ' + ((err && err.message) || 'Worker request failed.')); }
+    finally { setButtonBusy(btn, false); }
   }
-  async function cloudResetPassword() {
+  async function cloudResetPassword(btn) {
     if (!isSuperUser()) return;
     const email = String(($('#cloudResetEmail') || {}).value || '').trim();
     const password = String(($('#cloudResetPassword') || {}).value || '');
     if (!validEmail(email)) { showToast('Enter a valid account email.'); return; }
     if (password.length < 8) { showToast('New password must be at least 8 characters.'); return; }
     try {
+      setButtonBusy(btn, true, 'Updating password…');
       await callCloudWorker('/api/admin/reset-password', { email, newPassword: password });
       showToast(`Password updated for ${email}.`);
     } catch (err) { showToast('Password reset failed: ' + ((err && err.message) || 'Worker request failed.')); }
+    finally { setButtonBusy(btn, false); }
   }
+  const URDU_PREFS_KEY = 'myschool_urdu_tools_v1';
+  const UR_STUDENT_FIELDS = [
+    { en: 'name', ur: 'nameUr', label: 'Name', max: 80 },
+    { en: 'guardian', ur: 'guardianUr', label: 'Guardian name', max: 80 },
+    { en: 'guardianOccupation', ur: 'guardianOccupationUr', label: 'Occupation / business', max: 80 },
+    { en: 'address', ur: 'addressUr', label: 'Address', max: 250 },
+    { en: 'birthplace', ur: 'birthplaceUr', label: 'Birthplace', max: 80 },
+    { en: 'previousClass', ur: 'previousClassUr', label: 'Old class', max: 60 },
+    { en: 'previousSchool', ur: 'previousSchoolUr', label: 'Old school', max: 100 },
+    { en: 'caste', ur: 'casteUr', label: 'Caste / Qom', max: 60 }
+  ];
+  const UR_STAFF_FIELDS = [
+    { en: 'name', ur: 'nameUr', label: 'Name', max: 80 },
+    { en: 'role', ur: 'roleUr', label: 'Role', max: 50 },
+    { en: 'qualification', ur: 'qualificationUr', label: 'Qualification', max: 80 },
+    { en: 'address', ur: 'addressUr', label: 'Address', max: 250 }
+  ];
+  const UR_SCHOOL_FIELDS = [
+    { key: 'name', en: 'nameEn', ur: 'nameUr', label: 'School name', max: 80 },
+    { key: 'campusName', en: 'campusName', ur: 'campusNameUr', label: 'Campus name', max: 50 },
+    { key: 'address', en: 'address', ur: 'addressUr', label: 'Address', max: 160 },
+    { key: 'principalName', en: 'principalName', ur: 'principalNameUr', label: 'Principal name', max: 60 },
+    { key: 'directorName', en: 'directorName', ur: 'directorNameUr', label: 'Director name', max: 60 }
+  ];
+  const UR_PROMPT_EN_UR = [
+    'You are a translation engine for a Pakistani school management system (MySchool ERP).',
+    'Task: Convert every human-readable text value in the JSON below into proper Urdu script (اردو).',
+    '',
+    'Rules:',
+    '1. Reply with ONLY the translated JSON object — the same keys, same structure and same nesting. No markdown fences, no notes, no explanations.',
+    '2. Translate all text values: person names, father/guardian names, occupations/businesses, addresses, birthplaces, old schools, old classes, castes, roles, qualifications, school details, subject names and class names.',
+    '3. Use the common, conventional Urdu spelling of Pakistani names (e.g. Muhammad → محمد, Ahmed → احمد, Abdullah → عبداللہ, Achakzai → اچکزئی, Khan → خان).',
+    '4. Transliterate addresses and place words into Urdu script (e.g. House 12, Street 4, Chaman → گھر 12، گلی 4، چمن).',
+    '5. Keep JSON keys, record IDs, numbers, house/street numbers, roll numbers, phone numbers, CNIC numbers and English acronyms unchanged. Always use Western digits 1 2 3.',
+    '6. Never add, remove, merge or reorder any record or field. If a value is empty or cannot be converted, keep it exactly as it is.',
+    '7. Write translated values only in Urdu script — no Roman Urdu and no English words, except unavoidable proper nouns or acronyms.',
+    '',
+    'JSON:'
+  ].join('\n');
+  const UR_PROMPT_UR_EN = [
+    'You are a translation engine for a Pakistani school management system (MySchool ERP).',
+    'Task: Convert every value in the JSON below from Urdu script into English (Latin script).',
+    '',
+    'Rules:',
+    '1. Reply with ONLY the translated JSON object — the same keys, same structure and same nesting. No markdown fences, no notes, no explanations.',
+    '2. Convert all values: person names, guardian names, occupations/businesses, addresses, birthplaces, old schools, old classes, castes, roles, qualifications, school details, subject names and class names.',
+    '3. Names: use the standard English spelling used in Pakistan (محمد → Muhammad, احمد → Ahmed, عبداللہ → Abdullah, اچکزئی → Achakzai, خان → Khan).',
+    '4. Addresses and place names: use natural English; transliterate names or places that have no English form (چمن → Chaman, بلوچستان → Balochistan, گلی → Street).',
+    '5. Keep keys, IDs, numbers, roll numbers, phone numbers and CNIC numbers unchanged. Always use Western digits 1 2 3.',
+    '6. Never add, remove, merge or reorder any record or field. Empty values stay empty.',
+    '7. Values must be plain English (Latin letters), not Urdu script.',
+    '',
+    'JSON:'
+  ].join('\n');
+  let urduPrefs = { direction: 'en-ur', batchSize: 30, includeStale: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(URDU_PREFS_KEY) || '{}');
+    if (saved && typeof saved === 'object') {
+      if (saved.direction === 'ur-en') urduPrefs.direction = 'ur-en';
+      if ([15, 30, 60].indexOf(Number(saved.batchSize)) !== -1) urduPrefs.batchSize = Number(saved.batchSize);
+      urduPrefs.includeStale = saved.includeStale === true;
+    }
+  } catch (errPrefs) { /* ignore */ }
+  let urduBatch = null;
+  let urduReview = null;
+  let urduReplyDraft = '';
+  function urduPrefsSave() { try { localStorage.setItem(URDU_PREFS_KEY, JSON.stringify(urduPrefs)); } catch (err) { /* ignore */ } }
+  function urClean(v, max) { const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); return max ? s.slice(0, max) : s; }
+  function urNeedsUrdu(en, ur) { en = urClean(en); ur = urClean(ur); return !!en && hasLatinText(en) && !hasArabicText(en) && !ur; }
+  function urNeedsEnglish(en, ur) { en = urClean(en); ur = urClean(ur); return !!ur && hasArabicText(ur) && (!en || hasArabicText(en)); }
+  function urduDefs(type) { return type === 'student' ? UR_STUDENT_FIELDS : type === 'staff' ? UR_STAFF_FIELDS : []; }
+  function urPendingFields(type, obj, direction, refreshStale) {
+    const defs = urduDefs(type); const out = [];
+    for (const d of defs) {
+      if (direction === 'en-ur') {
+        if (urNeedsUrdu(obj[d.en], obj[d.ur])) out.push(d);
+        else if (refreshStale && obj.urStale === true && hasLatinText(obj[d.en]) && !hasArabicText(obj[d.en]) && urClean(obj[d.en]) && urClean(obj[d.ur])) out.push(d);
+      } else if (urNeedsEnglish(obj[d.en], obj[d.ur])) out.push(d);
+    }
+    return out;
+  }
+  function urIsCandidate(type, obj, direction, includeStale) {
+    if (!obj) return false;
+    if (direction === 'en-ur') {
+      if (obj.urStale === true && includeStale) return urPendingFields(type, obj, direction, true).length > 0;
+      if (obj.urDone === true || obj.urStale === true) return false;
+    } else {
+      if (obj.enStale === true && includeStale) return urPendingFields(type, obj, direction, true).length > 0;
+      if (obj.enDone === true || obj.enStale === true) return false;
+    }
+    return urPendingFields(type, obj, direction, false).length > 0;
+  }
+  function urExtrasPending() {
+    const st = rawData.settings || {}; const out = { school: [], subjects: [], classes: [] };
+    UR_SCHOOL_FIELDS.forEach((d) => { if (urNeedsUrdu(st[d.en], st[d.ur])) out.school.push(d); });
+    const seen = {};
+    (st.subjects || []).forEach((name) => {
+      name = String(name || '').trim(); if (!name || seen[name]) return; seen[name] = 1;
+      if (!hasLatinText(name) || hasArabicText(name)) return;
+      if (st.subjectUr && st.subjectUr[name]) return;
+      out.subjects.push(name);
+    });
+    (rawData.classes || []).forEach((c) => { if (c && c.name && hasLatinText(c.name) && !hasArabicText(c.name) && !c.nameUr) out.classes.push({ id: c.id, name: c.name }); });
+    return out;
+  }
+  function urCounts(direction, includeStale) {
+    const c = { students: 0, staff: 0, school: 0, subjects: 0, classes: 0, urDone: 0, enDone: 0, stale: 0 };
+    (rawData.students || []).forEach((s) => { if (urIsCandidate('student', s, direction, includeStale)) c.students++; if (s.urDone === true) c.urDone++; if (s.enDone === true) c.enDone++; if ((direction === 'en-ur' ? s.urStale : s.enStale) === true) c.stale++; });
+    (rawData.staff || []).forEach((s) => { if (urIsCandidate('staff', s, direction, includeStale)) c.staff++; if (s.urDone === true) c.urDone++; if (s.enDone === true) c.enDone++; if ((direction === 'en-ur' ? s.urStale : s.enStale) === true) c.stale++; });
+    if (direction === 'en-ur') { const ex = urExtrasPending(); c.school = ex.school.length; c.subjects = ex.subjects.length; c.classes = ex.classes.length; }
+    return c;
+  }
+  function buildUrduBatch(direction, batchSize, includeStale) {
+    direction = direction === 'ur-en' ? 'ur-en' : 'en-ur';
+    const size = [15, 30, 60].indexOf(Number(batchSize)) !== -1 ? Number(batchSize) : 30;
+    let kind = null; let pool = [];
+    const stuC = (rawData.students || []).filter((s) => urIsCandidate('student', s, direction, includeStale));
+    if (stuC.length) { kind = 'students'; pool = stuC; }
+    else { const stfC = (rawData.staff || []).filter((s) => urIsCandidate('staff', s, direction, includeStale)); if (stfC.length) { kind = 'staff'; pool = stfC; } }
+    if (kind) {
+      const type = kind === 'students' ? 'student' : 'staff';
+      const rows = pool.slice(0, size).map((obj) => {
+        const refresh = includeStale && (direction === 'en-ur' ? obj.urStale === true : obj.enStale === true) && (direction === 'en-ur' ? obj.urDone === true : obj.enDone === true);
+        const fields = urPendingFields(type, obj, direction, refresh).map((d) => direction === 'en-ur'
+          ? { key: d.en, label: d.label, en: String(obj[d.en] || '').trim(), ur: '' }
+          : { key: d.en, label: d.label, en: '', ur: String(obj[d.ur] || '').trim() });
+        return { type, id: obj.id, name: String(obj.name || obj.nameUr || '').trim(), code: type === 'student' ? (obj.idNo || '') : (obj.staffNo || ''), fields };
+      });
+      return { direction, kind, rows, poolSize: pool.length };
+    }
+    if (direction === 'en-ur') {
+      const ex = urExtrasPending(); const rowsEx = [];
+      if (ex.school.length) rowsEx.push({ type: 'school', id: 'school', name: 'School details', code: '', fields: ex.school.map((d) => ({ key: d.key, label: d.label, en: String((rawData.settings || {})[d.en] || '').trim(), ur: '' })) });
+      ex.subjects.slice(0, 60).forEach((name) => rowsEx.push({ type: 'subject', id: name, name, code: '', fields: [{ key: 'name', label: 'Subject', en: name, ur: '' }] }));
+      ex.classes.slice(0, 60).forEach((c) => rowsEx.push({ type: 'class', id: c.id, name: c.name, code: '', fields: [{ key: 'name', label: 'Class name', en: c.name, ur: '' }] }));
+      if (rowsEx.length) return { direction, kind: 'extras', rows: rowsEx, poolSize: rowsEx.length };
+    }
+    return null;
+  }
+  function urBatchSummary(batch) {
+    if (!batch) return '';
+    const kindLabel = batch.kind === 'students' ? 'Students' : batch.kind === 'staff' ? 'Staff' : 'School details';
+    return `${kindLabel} · ${batch.rows.length} in this batch` + (batch.poolSize > batch.rows.length ? ` · total pending: ${batch.poolSize}` : '');
+  }
+  function urBatchPayload(batch) {
+    const payload = {}; const dir = batch.direction;
+    const srcVal = (f) => dir === 'en-ur' ? f.en : f.ur;
+    if (batch.kind === 'students' || batch.kind === 'staff') {
+      const bucket = {};
+      batch.rows.forEach((r) => { const o = {}; r.fields.forEach((f) => { o[f.key] = srcVal(f); }); bucket[r.id] = o; });
+      payload[batch.kind] = bucket;
+    } else {
+      const school = {}; const subs = {}; const cls = {};
+      batch.rows.forEach((r) => {
+        if (r.type === 'school') r.fields.forEach((f) => { school[f.key] = srcVal(f); });
+        else if (r.type === 'subject') subs[r.id] = { name: srcVal(r.fields[0]) };
+        else if (r.type === 'class') cls[r.id] = { name: srcVal(r.fields[0]) };
+      });
+      if (Object.keys(school).length) payload.school = school;
+      if (Object.keys(subs).length) payload.subjects = subs;
+      if (Object.keys(cls).length) payload.classes = cls;
+    }
+    return payload;
+  }
+  function urBatchPrompt(batch) { return (batch.direction === 'en-ur' ? UR_PROMPT_EN_UR : UR_PROMPT_UR_EN) + '\n' + JSON.stringify(urBatchPayload(batch), null, 2); }
+  function urParseAiReply(text) {
+    let s = String(text || '').trim();
+    if (!s) throw new Error('Paste the AI reply first, then press Review.');
+    s = s.replace(/^\uFEFF/, '');
+    const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence) s = fence[1].trim();
+    const first = s.indexOf('{'); const last = s.lastIndexOf('}');
+    if (first === -1 || last === -1 || last <= first) throw new Error('The pasted text does not contain a JSON object.');
+    try { return JSON.parse(s.slice(first, last + 1)); }
+    catch (err) { throw new Error('The AI reply is not valid JSON. It may be cut off — paste the complete reply, or retry with a smaller batch size.'); }
+  }
+  function urBuildReview(batch, parsed) {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('The AI reply must be a JSON object with the same structure as the prompt.');
+    const dir = batch.direction;
+    const ds = { students: parsed.students, staff: parsed.staff, school: parsed.school, subjects: parsed.subjects, classes: parsed.classes };
+    const pick = (bucket, id) => (bucket && typeof bucket === 'object' && !Array.isArray(bucket) && bucket[id] && typeof bucket[id] === 'object' && !Array.isArray(bucket[id]) ? bucket[id] : null);
+    const rows = []; let matched = 0;
+    batch.rows.forEach((row) => {
+      const src = row.type === 'student' ? pick(ds.students, row.id)
+        : row.type === 'staff' ? pick(ds.staff, row.id)
+        : row.type === 'school' ? (ds.school && typeof ds.school === 'object' && !Array.isArray(ds.school) ? ds.school : null)
+        : row.type === 'subject' ? pick(ds.subjects, row.id) : pick(ds.classes, row.id);
+      const fields = row.fields.map((f) => {
+        const raw = src ? src[f.key] : undefined;
+        const aiVal = typeof raw === 'string' ? raw.replace(/\s+/g, ' ').trim().slice(0, 500) : '';
+        if (aiVal) matched++;
+        if (dir === 'en-ur') return { key: f.key, label: f.label, en: f.en, ur: aiVal, missing: !aiVal };
+        return { key: f.key, label: f.label, en: aiVal, ur: f.ur, missing: !aiVal };
+      });
+      rows.push({ type: row.type, id: row.id, name: row.name || '', code: row.code || '', fields });
+    });
+    if (!matched) throw new Error('No matching records were found in the AI reply. Make sure you pasted the complete reply for this prompt.');
+    return { direction: dir, kind: batch.kind, rows, total: rows.length };
+  }
+  function urReviewHtml() {
+    if (!urduReview) return '';
+    const typeLabel = (row) => row.type === 'student' ? 'Student' : row.type === 'staff' ? 'Staff member' : row.type === 'school' ? 'School details' : row.type === 'subject' ? 'Subject' : 'Class name';
+    let html = `<h3 style="margin:16px 0 6px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Review translations</h3><p class="form-note">Check and edit both columns, then save. Saved records will not be sent to the AI again.</p>`;
+    urduReview.rows.forEach((row, ri) => {
+      html += `<div class="card" style="padding:10px;margin-bottom:8px" data-urdu-row="${ri}"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong style="font-size:12px">${esc(typeLabel(row))}: ${esc(row.name || row.code || row.id)}</strong><button type="button" class="text-btn" data-urdu-save-row="${ri}">Save this row</button></div>`;
+      row.fields.forEach((f, fi) => {
+        html += `<div class="field" style="margin-top:8px"><label>${esc(f.label)}</label><div class="form-row"><div class="field"><input type="text" data-ur-f="${ri}:${fi}:en" value="${esc(f.en)}" dir="ltr" lang="en" placeholder="English text" autocomplete="off"></div><div class="field"><input type="text" data-ur-f="${ri}:${fi}:ur" value="${esc(f.ur)}" dir="rtl" lang="ur" placeholder="Urdu text" autocomplete="off"></div></div></div>`;
+      });
+      html += `</div>`;
+    });
+    html += `<div class="receipt-actions"><button type="button" class="btn-primary" data-urdu-save-all>Save all</button><button type="button" class="btn-secondary" data-urdu-cancel>Close without saving</button></div>`;
+    return html;
+  }
+
   function openUrduToolsSheet() {
     if (!isAdmin()) return;
+    const direction = urduPrefs.direction === 'ur-en' ? 'ur-en' : 'en-ur';
+    const counts = urCounts(direction, urduPrefs.includeStale);
+    const extrasPending = direction === 'en-ur' ? counts.school + counts.subjects + counts.classes : 0;
+    const pendingTotal = counts.students + counts.staff + extrasPending;
     const custom = window.MS_I18N && typeof window.MS_I18N.getCustom === 'function' ? window.MS_I18N.getCustom() : {};
     const keys = Object.keys(custom);
     const text = keys.map((k) => `${k} = ${custom[k]}`).join('\n');
-    openSheet('urduTools', `
+    const batchInfo = urduBatch ? urBatchSummary(urduBatch) : (pendingTotal ? `${pendingTotal} record${pendingTotal === 1 ? '' : 's'} waiting in this direction.` : 'Nothing is pending in this direction.');
+    openModuleSheet('urduTools', `
       <div class="sheet-head"><div><p class="sheet-kicker">Settings</p><h2 class="sheet-title" id="sheetTitle">Urdu &amp; AI</h2></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close Urdu tools">${ICONS.x}</button></div>
-      <p class="sheet-sub">The app has a built-in Urdu dictionary. You can add or override labels below. Use <strong>English = Urdu</strong> lines, or paste a JSON object returned by an AI chat.</p>
-      <div class="form-note" style="margin-bottom:8px">Custom labels saved: <strong>${keys.length}</strong>. Built-in dictionary remains active.</div>
-      <div class="field"><label for="urduCustom">Custom translations (English = Urdu or JSON)</label><textarea id="urduCustom" rows="10" spellcheck="false" placeholder="Students = طلباء&#10;Fee collection = فیس وصولی&#10;or {&quot;Students&quot;:&quot;طلباء&quot;}">${esc(text)}</textarea></div>
-      <p class="field-error" id="errUrduTools" hidden></p>
-      <div class="receipt-actions">
-        <button type="button" class="btn-primary" data-save-urdu-tools>Save translations</button>
-        <button type="button" class="btn-secondary" data-clear-urdu-tools>Clear custom labels</button>
-        <button type="button" class="btn-secondary" data-copy-urdu-prompt>Copy AI prompt</button>
-        <button type="button" class="btn-secondary" data-sheet-close>Done</button>
-      </div>`);
+      <p class="sheet-sub">Translate student, staff, school, subject and class records between English and Urdu with an AI chat. Build a batch, copy the prompt, paste the AI's JSON reply, review it, then save.</p>
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <div class="kpi-card" style="padding:9px;border:0;background:var(--surface-2)"><p class="kpi-label">Students waiting</p><p class="kpi-value" style="font-size:16px">${counts.students}</p></div>
+        <div class="kpi-card" style="padding:9px;border:0;background:var(--surface-2)"><p class="kpi-label">Staff waiting</p><p class="kpi-value" style="font-size:16px">${counts.staff}</p></div>
+        <div class="kpi-card" style="padding:9px;border:0;background:var(--surface-2)"><p class="kpi-label">School / subjects / classes</p><p class="kpi-value" style="font-size:16px">${extrasPending}</p></div>
+        <div class="kpi-card" style="padding:9px;border:0;background:var(--surface-2)"><p class="kpi-label">Urdu / English done</p><p class="kpi-value" style="font-size:16px">${counts.urDone} / ${counts.enDone}</p></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label for="urduDirection">Direction</label><div class="select-wrap"><select id="urduDirection"><option value="en-ur"${direction === 'en-ur' ? ' selected' : ''}>English → Urdu</option><option value="ur-en"${direction === 'ur-en' ? ' selected' : ''}>Urdu → English</option></select></div></div>
+        <div class="field"><label for="urduBatchSize">Batch size</label><div class="select-wrap"><select id="urduBatchSize"><option value="15"${urduPrefs.batchSize === 15 ? ' selected' : ''}>15</option><option value="30"${urduPrefs.batchSize === 30 ? ' selected' : ''}>30</option><option value="60"${urduPrefs.batchSize === 60 ? ' selected' : ''}>60</option></select></div></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:11px;color:var(--muted)"><input type="checkbox" id="urduIncludeStale"${urduPrefs.includeStale ? ' checked' : ''}> Include outdated records</label>
+      <p class="form-note" id="urduBatchInfo" style="margin-bottom:8px">${esc(batchInfo)}</p>
+      <div class="receipt-actions" style="margin-bottom:4px">
+        <button type="button" class="btn-secondary btn-compact" data-urdu-refresh>Refresh counts</button>
+        <button type="button" class="btn-primary btn-compact" data-urdu-build>Build batch &amp; copy prompt</button>
+      </div>
+      <div id="urduReplyArea"${urduBatch ? '' : ' hidden'}>
+        <div class="field"><label for="urduReply">Paste the AI JSON reply</label><textarea id="urduReply" rows="6" spellcheck="false" placeholder="Paste the JSON reply from the AI here…">${esc(urduReplyDraft)}</textarea></div>
+        <div class="receipt-actions">
+          <button type="button" class="btn-primary btn-compact" data-urdu-review>Review AI reply</button>
+          <button type="button" class="btn-secondary btn-compact" data-urdu-cancel>Cancel batch</button>
+        </div>
+      </div>
+      <div id="urduReviewArea">${urReviewHtml()}</div>
+      <details class="settings-details">
+        <summary><span>Custom UI labels</span><span class="settings-summary-count">${keys.length}</span></summary>
+        <div class="settings-details-body">
+          <p class="form-note" style="margin-bottom:8px">Optional: add or override labels with <strong>English = Urdu</strong> lines or a JSON object. The built-in dictionary remains active.</p>
+          <div class="field"><label for="urduCustom">Custom translations</label><textarea id="urduCustom" rows="7" spellcheck="false" placeholder="Students = طلباء&#10;Fee collection = فیس وصولی">${esc(text)}</textarea></div>
+          <p class="field-error" id="errUrduTools" hidden></p>
+          <div class="receipt-actions">
+            <button type="button" class="btn-secondary btn-compact" data-save-urdu-tools>Save labels</button>
+            <button type="button" class="btn-secondary btn-compact" data-clear-urdu-tools>Clear labels</button>
+            <button type="button" class="btn-secondary btn-compact" data-copy-urdu-prompt>Copy label prompt</button>
+          </div>
+        </div>
+      </details>
+      <div class="receipt-actions"><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
+  }
+  function urduUpdatePrefsFromControls() {
+    const dirEl = $('#urduDirection'); const sizeEl = $('#urduBatchSize'); const staleEl = $('#urduIncludeStale');
+    if (dirEl) urduPrefs.direction = dirEl.value === 'ur-en' ? 'ur-en' : 'en-ur';
+    if (sizeEl) { const n = Number(sizeEl.value); if ([15, 30, 60].indexOf(n) !== -1) urduPrefs.batchSize = n; }
+    if (staleEl) urduPrefs.includeStale = staleEl.checked === true;
+    urduPrefsSave();
+  }
+  function urduBuildPromptAndCopy() {
+    urduUpdatePrefsFromControls();
+    urduBatch = buildUrduBatch(urduPrefs.direction, urduPrefs.batchSize, urduPrefs.includeStale);
+    urduReview = null; urduReplyDraft = '';
+    if (!urduBatch) { openUrduToolsSheet(); showToast('Nothing is pending in this direction. Everything has been saved.'); return; }
+    copyToClipboard(urBatchPrompt(urduBatch));
+    openUrduToolsSheet();
+    showToast('Prompt copied. Paste it into your AI chat, then paste the reply here.');
+  }
+  function urduReviewReply() {
+    const ta = $('#urduReply'); if (ta) urduReplyDraft = ta.value;
+    if (!urduBatch) { showToast('Build a batch first.'); return; }
+    try {
+      const parsed = urParseAiReply(urduReplyDraft);
+      urduReview = urBuildReview(urduBatch, parsed);
+      openUrduToolsSheet();
+      showToast('Review the translations and save.');
+    } catch (err) { showToast((err && err.message) || 'Could not read the AI reply.'); }
+  }
+  function urCollectReviewEdits() {
+    if (!urduReview) return;
+    document.querySelectorAll('[data-ur-f]').forEach((input) => {
+      const parts = String(input.getAttribute('data-ur-f') || '').split(':');
+      const row = urduReview.rows[Number(parts[0])]; const field = row && row.fields[Number(parts[1])];
+      if (field) field[parts[2] === 'en' ? 'en' : 'ur'] = input.value;
+    });
+  }
+  function urApplyReviewRow(row) {
+    if (!urduReview) return 'missing';
+    const dir = urduReview.direction;
+    if (dir === 'en-ur') {
+      if (row.type === 'student' || row.type === 'staff') {
+        const obj = row.type === 'student' ? (rawData.students || []).find((x) => x.id === row.id) : (rawData.staff || []).find((x) => x.id === row.id);
+        if (!obj) return 'missing';
+        const defs = urduDefs(row.type); let any = false;
+        row.fields.forEach((f) => {
+          const d = defs.find((x) => x.en === f.key); if (!d) return;
+          const enV = urClean(f.en, d.max); const urV = urClean(f.ur, d.max);
+          if (enV) obj[d.en] = enV;
+          obj[d.ur] = urV;
+          if (urV) any = true;
+        });
+        if (!any) return 'empty';
+        defs.forEach((d) => { if (!urClean(obj[d.en]) && urClean(obj[d.ur])) obj[d.en] = urClean(obj[d.ur], d.max); });
+        obj.initials = initialsOf(hasLatinText(String(obj.name || '')) ? obj.name : (obj.nameUr || obj.name || 'U'));
+        if (row.type === 'student') {
+          (rawData.feeInvoices || []).forEach((inv) => { if (inv && inv.studentId === obj.id) { inv.studentName = obj.name; inv.guardian = obj.guardian || ''; inv.updatedAt = nowISO(); } });
+        }
+        obj.urDone = true; obj.urStale = false; obj.urAt = nowISO();
+        return 'saved';
+      }
+      if (row.type === 'school') {
+        const st = rawData.settings || (rawData.settings = {}); let anyS = false;
+        row.fields.forEach((f) => { const d = UR_SCHOOL_FIELDS.find((x) => x.key === f.key); if (!d) return; const v = urClean(f.ur, d.max); if (v) { st[d.ur] = v; anyS = true; } });
+        return anyS ? 'saved' : 'empty';
+      }
+      if (row.type === 'subject') {
+        const name = urClean(row.id, 60); const v = urClean(row.fields[0] && row.fields[0].ur, 60);
+        if (v) { if (!rawData.settings.subjectUr || typeof rawData.settings.subjectUr !== 'object') rawData.settings.subjectUr = {}; rawData.settings.subjectUr[name] = v; return 'saved'; }
+        return 'empty';
+      }
+      if (row.type === 'class') {
+        const cl = (rawData.classes || []).find((c) => c.id === row.id); const v = urClean(row.fields[0] && row.fields[0].ur, 60);
+        if (cl && v) { cl.nameUr = v; return 'saved'; }
+        return 'empty';
+      }
+      return 'missing';
+    }
+    const obj2 = row.type === 'student' ? (rawData.students || []).find((x) => x.id === row.id) : row.type === 'staff' ? (rawData.staff || []).find((x) => x.id === row.id) : null;
+    if (!obj2) return 'missing';
+    const defs2 = urduDefs(row.type); let anyEn = false;
+    row.fields.forEach((f) => {
+      const d = defs2.find((x) => x.en === f.key); if (!d) return;
+      const enV = urClean(f.en, d.max); const urV = urClean(f.ur, d.max);
+      if (urV) obj2[d.ur] = urV;
+      if (enV && !hasArabicText(enV)) { obj2[d.en] = enV; anyEn = true; }
+    });
+    if (!anyEn) return 'empty';
+    obj2.initials = initialsOf(hasLatinText(String(obj2.name || '')) ? obj2.name : (obj2.nameUr || obj2.name || 'U'));
+    if (row.type === 'student') {
+      (rawData.feeInvoices || []).forEach((inv) => { if (inv && inv.studentId === obj2.id) { inv.studentName = obj2.name; inv.guardian = obj2.guardian || ''; inv.updatedAt = nowISO(); } });
+    }
+    obj2.enDone = true; obj2.enStale = false; obj2.enAt = nowISO();
+    return 'saved';
+  }
+  function urSaveReviewRows(indices) {
+    if (!urduReview) return;
+    urCollectReviewEdits();
+    const targets = indices ? (Array.isArray(indices) ? indices : [indices]) : null;
+    let saved = 0; const keep = [];
+    urduReview.rows.forEach((row, idx) => {
+      if (targets && targets.indexOf(idx) === -1) { keep.push(row); return; }
+      if (urApplyReviewRow(row) === 'saved') saved++;
+    });
+    urduReview.rows = keep;
+    if (saved > 0) {
+      rebuildDerivedData();
+      saveCurrentDatasets(['students', 'staff', 'settings', 'classes', 'feeInvoices'], 'Urdu translations saved');
+    }
+    if (!urduReview.rows.length) {
+      urduReview = null; urduBatch = null; urduReplyDraft = '';
+      openUrduToolsSheet();
+      showToast(saved > 0 ? 'Saved. The records now have both languages and will not be sent to the AI again.' : 'Nothing was saved. Fill at least one value and try again.');
+      return;
+    }
+    openUrduToolsSheet();
+    showToast(saved > 0 ? 'Row saved.' : 'Nothing was saved. Fill at least one value and try again.');
   }
   function saveUrduTools() {
     const raw = String(($('#urduCustom') || {}).value || '').trim();
@@ -8968,7 +9384,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (!Object.keys(map).length && raw) { fail('No valid English = Urdu pairs were found.'); return; }
     if (window.MS_I18N && typeof window.MS_I18N.setCustom === 'function') window.MS_I18N.setCustom(map);
     if (window.MS_I18N && window.MS_I18N.isUr && window.MS_I18N.isUr()) window.MS_I18N.translateDom(document.body);
-    closeSheet();
+    openUrduToolsSheet();
     showToast(map && Object.keys(map).length ? `Saved ${Object.keys(map).length} custom Urdu label${Object.keys(map).length === 1 ? '' : 's'}.` : 'Custom Urdu labels cleared.');
   }
   function clearUrduTools() {
@@ -9373,14 +9789,21 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (target.closest('[data-clear-demo]')) { clearDemoData(); return; }
     if (target.closest('[data-open-cloud-admin]')) { openCloudAdminSheet(); return; }
     if (target.closest('[data-open-urdu-tools]')) { openUrduToolsSheet(); return; }
+    if (target.closest('[data-urdu-refresh]')) { openUrduToolsSheet(); return; }
+    if (target.closest('[data-urdu-build]')) { urduBuildPromptAndCopy(); return; }
+    if (target.closest('[data-urdu-review]')) { urduReviewReply(); return; }
+    if (target.closest('[data-urdu-cancel]')) { urduBatch = null; urduReview = null; urduReplyDraft = ''; openUrduToolsSheet(); return; }
+    if (target.closest('[data-urdu-save-all]')) { urSaveReviewRows(null); return; }
+    const urduSaveRowBtn = target.closest('[data-urdu-save-row]');
+    if (urduSaveRowBtn) { urSaveReviewRows([Number(urduSaveRowBtn.dataset.urduSaveRow)]); return; }
     if (target.closest('[data-save-urdu-tools]')) { saveUrduTools(); return; }
     if (target.closest('[data-clear-urdu-tools]')) { clearUrduTools(); return; }
     if (target.closest('[data-copy-urdu-prompt]')) { copyUrduPrompt(); return; }
     if (target.closest('[data-save-worker-url]')) { saveCloudWorkerUrl(); return; }
     if (target.closest('[data-cloud-refresh]')) { cloudRefreshDirectory(); return; }
-    if (target.closest('[data-cloud-add-campus]')) { cloudAddCampus(); return; }
-    if (target.closest('[data-cloud-create-user]')) { cloudCreateUser(); return; }
-    if (target.closest('[data-cloud-reset-password]')) { cloudResetPassword(); return; }
+    if (target.closest('[data-cloud-add-campus]')) { cloudAddCampus(target.closest('[data-cloud-add-campus]')); return; }
+    if (target.closest('[data-cloud-create-user]')) { cloudCreateUser(target.closest('[data-cloud-create-user]')); return; }
+    if (target.closest('[data-cloud-reset-password]')) { cloudResetPassword(target.closest('[data-cloud-reset-password]')); return; }
 
     const attClassChip = target.closest('[data-att-class]');
     if (attClassChip) { state.attClass = attClassChip.dataset.attClass; syncAttendanceChips(); renderAttendance(); renderAttendanceMonthly(); return; }
@@ -9551,6 +9974,13 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       openLibrarySheet();
       return;
     }
+    if (t.id === 'urduDirection' || t.id === 'urduBatchSize' || t.id === 'urduIncludeStale') {
+      urduUpdatePrefsFromControls();
+      urduBatch = null; urduReview = null; urduReplyDraft = '';
+      openUrduToolsSheet();
+      return;
+    }
+    if (t.id === 'urduReply') { urduReplyDraft = String(t.value || ''); return; }
     if (t.id === 'stClass') {
       const form = t.closest('#staffForm'); const sec = form && form.elements.homeroomSection; const cls = classMeta(t.value);
       if (sec) { const secs = cls && cls.sections ? cls.sections : []; sec.innerHTML = '<option value="">—</option>' + secs.map((x) => `<option value="${esc(x)}">Section ${esc(x)}</option>`).join(''); sec.disabled = !secs.length; }
