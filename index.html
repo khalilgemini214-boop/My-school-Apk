@@ -7408,7 +7408,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       if (!counts.has(rec.studentId)) counts.set(rec.studentId, { present: 0, late: 0, absent: 0, leave: 0 });
       counts.get(rec.studentId)[rec.status] += 1;
     });
-    const baseList = classId && classId !== 'all' ? sortStudents(students).filter((s) => s.classId === classId) : visibleAttendanceStudents();
+    const baseList = sortStudents(classId && classId !== 'all' ? students.filter((s) => s.classId === classId) : students);
     const list = baseList.map((s) => {
       const c = counts.get(s.id) || { present: 0, late: 0, absent: 0, leave: 0 };
       const denom = c.present + c.late + c.absent;
