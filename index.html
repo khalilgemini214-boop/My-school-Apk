@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ms-app-version" content="1.6.2">
+<meta name="ms-app-version" content="1.6.3">
 <meta name="ms-native-version" content="3">
 <script>
 /* Boot-time silent code updater: if a newer index.html was downloaded into
@@ -8647,7 +8647,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
         <p class="field-error" id="errSettings" hidden></p>
         <button type="submit" class="btn-primary">Save settings</button>
       </form>
-      <div class="receipt-actions"><button type="button" class="btn-secondary" data-open-theme>Appearance</button><button type="button" class="btn-secondary" data-load-demo>Load demo data</button><button type="button" class="btn-secondary" data-clear-demo>Clear demo data</button><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
+      <div class="receipt-actions">${isSuperUser() ? `<button type="button" class="btn-secondary" data-open-cloud-admin>Cloud &amp; schools</button>` : ''}<button type="button" class="btn-secondary" data-open-theme>Appearance</button><button type="button" class="btn-secondary" data-load-demo>Load demo data</button><button type="button" class="btn-secondary" data-clear-demo>Clear demo data</button><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
   }
   function appendSettingsClassRow() {
     const host = $('#settingsClasses'); if (!host) return;
@@ -8664,6 +8664,116 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     div.innerHTML = `<div class="form-row"><div class="field"><label>Label</label><input data-period-label type="text" maxlength="24" placeholder="New period"></div><div class="field"><label>Type</label><div class="select-wrap"><select data-period-type><option value="period">Period</option><option value="break">Break</option><option value="assembly">Assembly</option></select></div></div></div><div class="form-row"><div class="field"><label>Start</label><input data-period-start type="time" value=""></div><div class="field"><label>End</label><input data-period-end type="time" value=""></div></div><button type="button" class="text-btn" data-remove-period-row>Remove period</button>`;
     host.appendChild(div);
     const label = div.querySelector('[data-period-label]'); if (label) label.focus();
+  }
+  const CLOUD_WORKER_URL_KEY = 'myschool_cloud_worker_url_v1';
+  const DEFAULT_CLOUD_WORKER_URL = 'https://myschool-cloud.khalilgemini214.workers.dev';
+  function isSuperUser() { return !!(cloud.profile && cloud.profile.role === 'Super Admin'); }
+  function cloudWorkerUrl() {
+    let saved = '';
+    try { saved = localStorage.getItem(CLOUD_WORKER_URL_KEY) || ''; } catch (err) { /* ignore */ }
+    return String(saved || DEFAULT_CLOUD_WORKER_URL).trim().replace(/\/+$/, '');
+  }
+  async function callCloudWorker(path, body) {
+    const base = cloudWorkerUrl();
+    const user = cloud.auth && cloud.auth.currentUser;
+    let token = '';
+    try { token = user && user.getIdToken ? await user.getIdToken() : ''; } catch (err) { token = ''; }
+    const res = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body || {}) });
+    let data = null;
+    try { data = await res.json(); } catch (err) { data = null; }
+    if (!res.ok) throw new Error((data && data.error) ? String(data.error) : ('Worker request failed (' + res.status + ').'));
+    return data || {};
+  }
+  function cloudCampusSelectOptions(selected) {
+    return flattenDirectory(cloud.directory).map((w) => {
+      const val = encodeURIComponent(w.schoolId) + '|' + encodeURIComponent(w.campusId);
+      const on = val === selected;
+      return `<option value="${val}"${on ? ' selected' : ''}>${esc(w.schoolName)} · ${esc(w.campusName)}</option>`;
+    }).join('');
+  }
+  function openCloudAdminSheet() {
+    if (!isSuperUser()) { showToast('Only a Super Admin can manage cloud schools and accounts.'); return; }
+    const dir = cloud.directory || { schools: [] };
+    const schools = Array.isArray(dir.schools) ? dir.schools : [];
+    const ws = cloud.workspace || {};
+    const selected = encodeURIComponent(ws.schoolId || '') + '|' + encodeURIComponent(ws.campusId || '');
+    const schoolOpts = schools.map((s) => `<option value="${esc(s.id)}">${esc(s.name || s.id)}</option>`).join('');
+    openSheet('cloudAdmin', `
+      <div class="sheet-head"><div><p class="sheet-kicker">Settings</p><h2 class="sheet-title" id="sheetTitle">Cloud &amp; schools</h2></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close cloud admin">${ICONS.x}</button></div>
+      <h3 style="margin:4px 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Cloudflare Worker</h3>
+      <div class="field"><label for="cloudWorkerUrl">Worker base URL</label><input id="cloudWorkerUrl" type="url" value="${esc(cloudWorkerUrl())}" placeholder="https://myschool-cloud.your-name.workers.dev" autocomplete="off" spellcheck="false"></div>
+      <div class="profile-action-row" style="grid-template-columns:1fr 1fr;margin-bottom:12px"><button type="button" class="btn-primary btn-compact" data-save-worker-url>Save Worker URL</button><button type="button" class="btn-secondary btn-compact" data-cloud-refresh>Refresh schools</button></div>
+      <p class="form-note">The Worker handles account creation, password resets and logo uploads. Account actions need a valid Worker URL and a Super Admin sign-in.</p>
+      <h3 style="margin:14px 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Schools &amp; campuses</h3>
+      <p class="form-note">${schools.length} school${schools.length === 1 ? '' : 's'} · ${flattenDirectory(dir).length} campus${flattenDirectory(dir).length === 1 ? '' : 'es'}</p>
+      <div class="field"><label for="cloudCampusSchool">School</label><div class="select-wrap"><select id="cloudCampusSchool">${schoolOpts || '<option value="">No schools</option>'}</select></div></div>
+      <div class="form-row"><div class="field"><label for="cloudCampusId">Campus ID</label><input id="cloudCampusId" type="text" maxlength="30" placeholder="e.g. main" autocomplete="off" spellcheck="false"></div><div class="field"><label for="cloudCampusName">Campus name</label><input id="cloudCampusName" type="text" maxlength="80" placeholder="e.g. Main Campus" autocomplete="off"></div></div>
+      <button type="button" class="btn-secondary btn-compact" data-cloud-add-campus>${ICONS.plus} Create campus</button>
+      <h3 style="margin:16px 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">School accounts</h3>
+      <div class="field"><label for="cloudUserName">Full name</label><input id="cloudUserName" type="text" maxlength="80" autocomplete="off"></div>
+      <div class="form-row"><div class="field"><label for="cloudUserEmail">Email</label><input id="cloudUserEmail" type="email" maxlength="100" autocomplete="off" spellcheck="false"></div><div class="field"><label for="cloudUserPassword">Temporary password</label><input id="cloudUserPassword" type="text" maxlength="80" autocomplete="off" placeholder="At least 8 characters"></div></div>
+      <div class="form-row"><div class="field"><label for="cloudUserRole">Role</label><div class="select-wrap"><select id="cloudUserRole"><option value="Teacher">Teacher</option><option value="Campus Admin">Campus Admin</option><option value="Super Admin">Super Admin</option></select></div></div><div class="field"><label for="cloudUserCampus">Campus</label><div class="select-wrap"><select id="cloudUserCampus">${cloudCampusSelectOptions(selected)}</select></div></div></div>
+      <button type="button" class="btn-secondary btn-compact" data-cloud-create-user>Create account</button>
+      <h3 style="margin:16px 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Reset password</h3>
+      <div class="form-row"><div class="field"><label for="cloudResetEmail">Account email</label><input id="cloudResetEmail" type="email" maxlength="100" autocomplete="off" spellcheck="false"></div><div class="field"><label for="cloudResetPassword">New password</label><input id="cloudResetPassword" type="text" maxlength="80" autocomplete="off" placeholder="At least 8 characters"></div></div>
+      <button type="button" class="btn-secondary btn-compact" data-cloud-reset-password>Update password</button>
+      <div class="receipt-actions"><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
+  }
+  async function saveCloudWorkerUrl() {
+    const el = $('#cloudWorkerUrl'); const url = el ? String(el.value || '').trim().replace(/\/+$/, '') : '';
+    if (url && !/^https?:\/\/[^\s]+$/i.test(url)) { showToast('Enter a valid Worker URL starting with https://'); return; }
+    try { if (url) localStorage.setItem(CLOUD_WORKER_URL_KEY, url); else localStorage.removeItem(CLOUD_WORKER_URL_KEY); } catch (err) { /* ignore */ }
+    showToast(url ? 'Cloudflare Worker URL saved.' : 'Cloudflare Worker URL cleared.');
+  }
+  async function cloudRefreshDirectory() {
+    if (!isSuperUser()) return;
+    await getDirectory();
+    openCloudAdminSheet();
+    showToast(`Schools refreshed: ${flattenDirectory(cloud.directory).length} campus${flattenDirectory(cloud.directory).length === 1 ? '' : 'es'}.`);
+  }
+  async function cloudAddCampus() {
+    if (!isSuperUser()) return;
+    const schoolId = String(($('#cloudCampusSchool') || {}).value || '');
+    const id = String(($('#cloudCampusId') || {}).value || '').trim().toLowerCase();
+    const name = String(($('#cloudCampusName') || {}).value || '').trim();
+    if (!/^[a-z0-9][a-z0-9-]{1,29}$/.test(id)) { showToast('Campus ID must be 2–30 lowercase letters, numbers or hyphens.'); return; }
+    if (!name) { showToast('Enter the campus name.'); return; }
+    try {
+      const sdk = fb(); const now = nowISO();
+      await sdk.setDoc(sdk.doc(cloud.db, 'schools', schoolId, 'campuses', id), { schoolId, campusId: id, name, createdAt: now, updatedAt: now, createdBy: cloud.user ? cloud.user.uid : '' });
+      await cloudRefreshDirectory();
+      showToast(`Campus created: ${name}.`);
+    } catch (err) { showToast('Could not create campus: ' + ((err && err.message) || 'request failed')); }
+  }
+  async function cloudCreateUser() {
+    if (!isSuperUser()) return;
+    const name = String(($('#cloudUserName') || {}).value || '').trim();
+    const email = String(($('#cloudUserEmail') || {}).value || '').trim();
+    const password = String(($('#cloudUserPassword') || {}).value || '');
+    const role = String(($('#cloudUserRole') || {}).value || 'Teacher');
+    const campusVal = String(($('#cloudUserCampus') || {}).value || '');
+    if (!name) { showToast('Enter the account holder’s full name.'); return; }
+    if (!validEmail(email)) { showToast('Enter a valid email address.'); return; }
+    if (password.length < 8) { showToast('Temporary password must be at least 8 characters.'); return; }
+    const parts = campusVal.split('|'); if (parts.length !== 2) { showToast('Select a campus.'); return; }
+    const schoolId = decodeURIComponent(parts[0]); const campusId = decodeURIComponent(parts[1]);
+    const ws = flattenDirectory(cloud.directory).find((w) => w.schoolId === schoolId && w.campusId === campusId);
+    if (!ws) { showToast('Select a valid campus.'); return; }
+    try {
+      await callCloudWorker('/api/admin/create-user', { name, email, password, role, schoolId, campusId, schoolName: ws.schoolName, campusName: ws.campusName });
+      showToast(`Account created: ${email}.`);
+    } catch (err) { showToast('Account creation failed: ' + ((err && err.message) || 'Worker request failed.')); }
+  }
+  async function cloudResetPassword() {
+    if (!isSuperUser()) return;
+    const email = String(($('#cloudResetEmail') || {}).value || '').trim();
+    const password = String(($('#cloudResetPassword') || {}).value || '');
+    if (!validEmail(email)) { showToast('Enter a valid account email.'); return; }
+    if (password.length < 8) { showToast('New password must be at least 8 characters.'); return; }
+    try {
+      await callCloudWorker('/api/admin/reset-password', { email, newPassword: password });
+      showToast(`Password updated for ${email}.`);
+    } catch (err) { showToast('Password reset failed: ' + ((err && err.message) || 'Worker request failed.')); }
   }
   function loadDemoData() {
     if (!isAdmin()) return;
@@ -9055,6 +9165,12 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (target.closest('[data-open-theme]')) { openThemeSheet(); return; }
     if (target.closest('[data-load-demo]')) { loadDemoData(); return; }
     if (target.closest('[data-clear-demo]')) { clearDemoData(); return; }
+    if (target.closest('[data-open-cloud-admin]')) { openCloudAdminSheet(); return; }
+    if (target.closest('[data-save-worker-url]')) { saveCloudWorkerUrl(); return; }
+    if (target.closest('[data-cloud-refresh]')) { cloudRefreshDirectory(); return; }
+    if (target.closest('[data-cloud-add-campus]')) { cloudAddCampus(); return; }
+    if (target.closest('[data-cloud-create-user]')) { cloudCreateUser(); return; }
+    if (target.closest('[data-cloud-reset-password]')) { cloudResetPassword(); return; }
 
     const attClassChip = target.closest('[data-att-class]');
     if (attClassChip) { state.attClass = attClassChip.dataset.attClass; syncAttendanceChips(); renderAttendance(); renderAttendanceMonthly(); return; }
