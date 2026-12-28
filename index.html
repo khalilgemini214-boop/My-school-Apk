@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ms-app-version" content="1.6.8">
+<meta name="ms-app-version" content="1.6.9">
 <meta name="ms-native-version" content="5">
 <script>
 /* Boot-time silent code updater: if a newer index.html was downloaded into
@@ -2549,8 +2549,8 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
         <div class="seg-control" role="group" aria-label="Attendance view">
           <button type="button" class="seg-btn is-active" data-att-view="daily" aria-pressed="true">Daily</button>
           <button type="button" class="seg-btn" data-att-view="monthly" aria-pressed="false">Monthly</button>
-          <button type="button" class="seg-btn" data-att-view="digital" aria-pressed="false">Digital</button>
         </div>
+        <div style="margin:10px 0 4px"><button type="button" class="btn-primary btn-compact" id="attDigitalBtn">Digital attendance</button></div>
 
         <div id="attDailyPanel">
         <div class="filter-chips" id="attFilters" role="group" aria-label="Filter register by class"></div>
@@ -2588,32 +2588,6 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
             <div id="attMonthlyList"></div>
           </section>
           <p class="mini-empty" id="attMonthlyEmpty" hidden>No attendance records for this month.</p>
-        </div>
-
-        <div id="attDigitalPanel" hidden>
-          <section class="card" style="padding:12px;margin-bottom:10px">
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px">
-              <div><h2 style="margin:0;font:800 15px/1.2 var(--font-display)">Scan student card</h2><p class="form-note" style="margin-top:4px">Point the camera at the QR code on a student card. The student is marked present for today.</p></div>
-              <span class="chip chip-neutral" id="attDigitalStatus">Camera off</span>
-            </div>
-            <div class="digital-camera-wrap">
-              <video id="attDigitalVideo" playsinline muted></video>
-              <div class="digital-camera-overlay" id="attCameraOverlay">Tap “Start camera” to scan cards</div>
-            </div>
-            <div class="receipt-actions" style="margin:10px 0 8px">
-              <button type="button" class="btn-primary btn-compact" data-att-digital-start>Start camera</button>
-              <button type="button" class="btn-secondary btn-compact" data-att-digital-stop>Stop</button>
-            </div>
-            <div class="field"><label for="attDigitalManual">Or enter student ID / card token</label>
-              <div style="display:flex;gap:8px"><input id="attDigitalManual" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="e.g. STU-AB12-CD34"><button type="button" class="btn-secondary btn-compact" data-att-digital-manual>Mark present</button></div>
-            </div>
-            <p class="field-error" id="errDigital" hidden></p>
-            <p class="form-note" id="attDigitalHint" style="margin-top:6px"></p>
-          </section>
-          <section class="card" id="attRecentCard" style="padding:12px">
-            <h2 style="margin:0 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Recent attendance</h2>
-            <div id="attRecentBody"><p class="mini-empty">No student card scanned yet.</p></div>
-          </section>
         </div>
 
         <p class="screen-end"><span class="sync-dot" aria-hidden="true"></span>Attendance register · Synced with your school workspace</p>
@@ -4355,6 +4329,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   }
   function setChromeInert(on) { chromeEls.forEach((el) => { if (el) el.toggleAttribute('inert', on); }); }
   function openSheet(type, html, focusSelector, fullscreen) {
+    if (state.sheet === 'attendanceDigital' && type !== 'attendanceDigital') stopDigitalCamera();
     clearTimeout(state.sheetTimer);
     clearTimeout(state.themeCloseTimer);
     toastEl.classList.remove('show');
@@ -4376,6 +4351,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   function openModuleSheet(type, html, focusSelector) { openSheet(type, html, focusSelector, true); }
   function closeSheet() {
     if (state.sheet === null || sheetLayer.hidden) return;
+    if (state.sheet === 'attendanceDigital') stopDigitalCamera();
     state.sheet = null;
     clearTimeout(state.themeCloseTimer);
     sheetLayer.classList.remove('open');
@@ -7738,10 +7714,12 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   let digitalScanning = false;
   let digitalLastCode = '';
   let digitalLastAt = 0;
+  let digitalFacing = 'environment';
+  let digitalRecentHtml = '<p class="mini-empty">No student card scanned yet.</p>';
   function renderAttendanceScreen() {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(state.attDate || '') || state.attDate > todayISO()) state.attDate = todayISO();
     if (!/^\d{4}-\d{2}$/.test(state.attMonth || '')) state.attMonth = attendanceDate().slice(0, 7);
-    if (!['daily', 'monthly', 'digital'].includes(state.attView)) state.attView = 'daily';
+    if (!['daily', 'monthly'].includes(state.attView)) state.attView = 'daily';
     const dateEl = $('#attDate'); if (dateEl) { dateEl.max = todayISO(); dateEl.value = attendanceDate(); }
     const monthEl = $('#attMonth'); if (monthEl) { monthEl.max = currentMonthKey(); monthEl.value = state.attMonth; }
     renderAttendanceFilters();
@@ -7749,13 +7727,10 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     renderAttendance();
     renderAttendanceMonthly();
     renderAttendanceSummaryCard();
-    const daily = $('#attDailyPanel'); const monthly = $('#attMonthlyPanel'); const digital = $('#attDigitalPanel');
+    const daily = $('#attDailyPanel'); const monthly = $('#attMonthlyPanel');
     if (daily) daily.hidden = state.attView !== 'daily';
     if (monthly) monthly.hidden = state.attView !== 'monthly';
-    if (digital) digital.hidden = state.attView !== 'digital';
     $$('[data-att-view]').forEach((btn) => { const on = btn.dataset.attView === state.attView; btn.classList.toggle('is-active', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    if (state.attView === 'digital') { if (!digitalStream && !digitalStarting) startDigitalCamera(); }
-    else stopDigitalCamera();
   }
   function updateAttendanceSummariesLive() {
     renderAttendanceSummaryCard();
@@ -7799,7 +7774,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   function showDigitalRecent(stu, already) {
     const body = $('#attRecentBody'); if (!body) return;
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    body.innerHTML = `<div class="digital-recent">
+    digitalRecentHtml = `<div class="digital-recent">
       <span class="student-avatar ${esc(stu.tint || '')}" aria-hidden="true">${studentAvatarInner(stu)}</span>
       <div class="digital-recent-info">
         <strong>${esc(studentName(stu))}</strong>
@@ -7808,6 +7783,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       </div>
       <span class="chip chip-good">Present</span>
     </div>`;
+    body.innerHTML = digitalRecentHtml;
   }
   function handleDigitalScan(rawCode) {
     const code = String(rawCode || '').trim();
@@ -7839,6 +7815,38 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (!text) { el.hidden = true; return; }
     el.textContent = text; el.hidden = false;
   }
+  function openAttendanceDigitalSheet() {
+    if (!isAdmin() && !(cloud.profile && cloud.profile.role)) return;
+    const switchLabel = digitalFacing === 'environment' ? 'Switch to front camera' : 'Switch to back camera';
+    openModuleSheet('attendanceDigital', `
+      <div class="sheet-head"><div><p class="sheet-kicker">Attendance</p><h2 class="sheet-title" id="sheetTitle">Digital attendance</h2></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close digital attendance">${ICONS.x}</button></div>
+      <p class="sheet-sub">Scan a student card QR code to mark that student present for today.</p>
+      <section class="card" style="padding:12px;margin-bottom:10px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px">
+          <div><h2 style="margin:0;font:800 15px/1.2 var(--font-display)">Scan student card</h2><p class="form-note" style="margin-top:4px">Point the camera at the QR code on a student card. The student is marked present for today.</p></div>
+          <span class="chip chip-neutral" id="attDigitalStatus">Camera off</span>
+        </div>
+        <div class="digital-camera-wrap">
+          <video id="attDigitalVideo" playsinline muted></video>
+          <div class="digital-camera-overlay" id="attCameraOverlay">Starting camera…</div>
+        </div>
+        <div class="receipt-actions" style="margin:10px 0 8px">
+          <button type="button" class="btn-primary btn-compact" data-att-digital-start>Start camera</button>
+          <button type="button" class="btn-secondary btn-compact" data-att-digital-stop>Stop</button>
+          <button type="button" class="btn-secondary btn-compact" data-att-digital-switch>${switchLabel}</button>
+        </div>
+        <div class="field"><label for="attDigitalManual">Or enter student ID / card token</label>
+          <div style="display:flex;gap:8px"><input id="attDigitalManual" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="e.g. STU-AB12-CD34"><button type="button" class="btn-secondary btn-compact" data-att-digital-manual>Mark present</button></div>
+        </div>
+        <p class="field-error" id="errDigital" hidden></p>
+        <p class="form-note" id="attDigitalHint" style="margin-top:6px"></p>
+      </section>
+      <section class="card" id="attRecentCard" style="padding:12px">
+        <h2 style="margin:0 0 8px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Recent attendance</h2>
+        <div id="attRecentBody">${digitalRecentHtml}</div>
+      </section>`);
+    setTimeout(() => { if (state.sheet === 'attendanceDigital') startDigitalCamera(); }, 180);
+  }
   async function startDigitalCamera() {
     if (digitalStream || digitalStarting) return;
     const video = $('#attDigitalVideo'); if (!video) return;
@@ -7849,7 +7857,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const hint = $('#attDigitalHint'); if (hint) hint.textContent = '';
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('This device does not support camera access. Use the manual student ID field below.');
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: digitalFacing }, width: { ideal: 1280 }, height: { ideal: 720 } } });
       digitalStream = stream;
       video.srcObject = stream; video.muted = true; try { video.setAttribute('playsinline', ''); } catch (eAttr) { /* ignore */ }
       try { await video.play(); } catch (ePlay) { /* ignore */ }
@@ -7880,6 +7888,14 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     digitalDetector = null; digitalScanning = false;
     const status = $('#attDigitalStatus'); if (status) { status.textContent = 'Camera off'; status.className = 'chip chip-neutral'; }
     setDigitalOverlay('Tap “Start camera” to scan cards');
+  }
+  async function toggleDigitalCamera() {
+    digitalFacing = digitalFacing === 'environment' ? 'user' : 'environment';
+    const btn = $('[data-att-digital-switch]');
+    if (btn) btn.textContent = digitalFacing === 'environment' ? 'Switch to front camera' : 'Switch to back camera';
+    stopDigitalCamera();
+    await new Promise((resolve) => setTimeout(resolve, 180));
+    await startDigitalCamera();
   }
   async function scanDigitalFrame() {
     if (!digitalStream || !digitalDetector || digitalScanning) return;
@@ -9952,13 +9968,15 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const attChoice = target.closest('[data-att-mark]');
     if (attChoice) { markAttendance(attChoice.dataset.attId, attChoice.dataset.attMark); return; }
     const attViewBtn = target.closest('[data-att-view]');
-    if (attViewBtn) { const v = attViewBtn.dataset.attView; state.attView = ['daily', 'monthly', 'digital'].includes(v) ? v : 'daily'; if (state.attView === 'digital') { state.attDate = todayISO(); state.attMonth = currentMonthKey(); } renderAttendanceScreen(); return; }
+    if (attViewBtn) { state.attView = attViewBtn.dataset.attView === 'monthly' ? 'monthly' : 'daily'; renderAttendanceScreen(); return; }
+    if (target.closest('#attDigitalBtn')) { openAttendanceDigitalSheet(); return; }
     if (target.closest('#attTodayBtn')) { state.attDate = todayISO(); state.attMonth = currentMonthKey(); renderAttendanceScreen(); return; }
     if (target.closest('#attExportBtn')) { exportAttendanceCsv(); return; }
     if (target.closest('#attMarkAllBtn')) { markAllShownPresent(); return; }
     if (target.closest('#attSaveBtn')) { saveAttendanceNow(); return; }
     if (target.closest('[data-att-digital-start]')) { startDigitalCamera(); return; }
     if (target.closest('[data-att-digital-stop]')) { stopDigitalCamera(); return; }
+    if (target.closest('[data-att-digital-switch]')) { toggleDigitalCamera(); return; }
     const digitalManualBtn = target.closest('[data-att-digital-manual]');
     if (digitalManualBtn) {
       const input = $('#attDigitalManual'); const code = input ? String(input.value || '').trim() : '';
