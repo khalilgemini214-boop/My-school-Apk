@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ms-app-version" content="1.3.0">
+<meta name="ms-app-version" content="1.4.0">
 <meta name="ms-native-version" content="2">
 <script>
 /* Boot-time silent code updater: if a newer index.html was downloaded into
@@ -460,7 +460,7 @@ html[data-theme="midnight"] .showcase h1 span {
 
 /* ---------- Top bar ---------- */
 .topbar {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 10px;
   padding: 16px 20px 6px;
   min-width: 0;
   z-index: 5;
@@ -487,7 +487,34 @@ html[data-theme="midnight"] .showcase h1 span {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   letter-spacing: .005em;
 }
-.top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.top-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.topbar-sync { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: 1 0 100%; min-width: 0; }
+.top-sync-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 30px; padding: 0 9px;
+  border-radius: 10px;
+  border: 1px solid var(--icon-border);
+  background: var(--icon-bg);
+  color: var(--ink-2);
+  box-shadow: var(--icon-shadow);
+  font: 700 10.5px/1 var(--font-body);
+  cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease, transform .16s ease;
+}
+.top-sync-btn:hover { background: var(--icon-hover); }
+.top-sync-btn:active { transform: scale(.96); }
+.top-sync-btn:disabled { opacity: .72; cursor: default; }
+.top-sync-btn .sync-ic { width: 14px; height: 14px; flex: none; }
+.sync-count {
+  min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 999px;
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+  font: 800 9px/17px var(--font-body);
+  text-align: center;
+  letter-spacing: 0;
+}
+.sync-count[data-sync-count="0"] { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); line-height: 15px; }
 .icon-btn {
   position: relative;
   width: 40px; height: 40px;
@@ -734,7 +761,7 @@ html[data-theme="midnight"] .decor-midnight { display: block; }
 .mini-dot.dot-good { background: var(--good); }
 
 /* ---------- Quick actions ---------- */
-.quick-card { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 10px 6px; margin-bottom: 14px; }
+.quick-card { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 10px 6px; margin-bottom: 14px; }
 .quick-action {
   display: flex; flex-direction: column; align-items: center; gap: 7px;
   padding: 7px 2px 6px;
@@ -836,15 +863,6 @@ html[data-theme="midnight"] .decor-midnight { display: block; }
 .x-axis { display: grid; grid-template-columns: repeat(6, 1fr); padding-left: 34px; margin-top: 8px; }
 .x-axis span { text-align: center; font: 700 10px/1.2 var(--font-body); color: var(--faint); transition: color .2s ease; }
 .x-axis span.is-active { color: var(--accent-text); font-weight: 800; }
-.chart-foot {
-  margin-top: 13px; padding-top: 11px;
-  border-top: 1px dashed var(--line);
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-}
-.overdue { display: flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 500; color: var(--muted); line-height: 1.3; min-width: 0; }
-.overdue strong { color: var(--ink); font-weight: 800; }
-.overdue .icon-mini { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; flex: none; }
-.overdue .icon-mini svg { width: 13px; height: 13px; }
 
 /* Attendance card */
 .att-top { display: flex; align-items: baseline; gap: 9px; margin: 0 0 7px; }
@@ -1479,7 +1497,6 @@ html[data-theme="midnight"] .decor-midnight { display: block; }
 .invoice-figure.is-clear strong { color: var(--good); }
 .invoice-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 0 2px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
 .due-state { font-weight: 800; white-space: nowrap; }
-.due-state.is-overdue { color: var(--danger); }
 .due-state.is-paid { color: var(--good); }
 .invoice-history { margin-top: 14px; }
 .invoice-history h3 { margin: 0 0 7px; font: 800 8.5px/1.2 var(--font-body); letter-spacing: .11em; text-transform: uppercase; color: var(--faint); }
@@ -1822,7 +1839,7 @@ html[dir="rtl"] .eyebrow, html[dir="rtl"] .sheet-kicker, html[dir="rtl"] .hero-k
 html[dir="rtl"] .hero-foot-label, html[dir="rtl"] .sync-meta-row span, html[dir="rtl"] .account-section-title,
 html[dir="rtl"] .showcase-kicker, html[dir="rtl"] .list-count, html[dir="rtl"] .student-meta,
 html[dir="rtl"] .kpi-label, html[dir="rtl"] .kpi-foot, html[dir="rtl"] .lede, html[dir="rtl"] .card-sub,
-html[dir="rtl"] .sheet-sub, html[dir="rtl"] .sheet-note, html[dir="rtl"] .act-body span, html[dir="rtl"] .overdue,
+html[dir="rtl"] .sheet-sub, html[dir="rtl"] .sheet-note, html[dir="rtl"] .act-body span,
 html[dir="rtl"] .att-note, html[dir="rtl"] .auth-help, html[dir="rtl"] .theme-choice-copy small,
 html[dir="rtl"] .ws-option-copy span, html[dir="rtl"] .notif-copy > span, html[dir="rtl"] .field label,
 html[dir="rtl"] .receipt-row span, html[dir="rtl"] .detail-label, html[dir="rtl"] .invoice-figure span,
@@ -1885,7 +1902,7 @@ html[dir="rtl"] .row-chevron { transform: scaleX(-1); }
 html[dir="rtl"] .btn-hero svg { transform: scaleX(-1); }
 html[dir="rtl"] .auth-submit svg { transform: scaleX(-1); }
 html[dir="rtl"] .btn-add { height: auto; min-height: 40px; padding: 6px 10px 6px 12px; line-height: 1.6 !important; }
-html[dir="rtl"] .quick-action .quick-icon svg, html[dir="rtl"] .overdue .icon-mini svg { transform: none; }
+html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
 
 </style>
 </head>
@@ -2050,6 +2067,21 @@ html[dir="rtl"] .quick-action .quick-icon svg, html[dir="rtl"] .overdue .icon-mi
             <span class="badge" id="notifBadge">4</span>
           </button>
         </div>
+        <div class="topbar-sync">
+          <button type="button" class="top-sync-btn" id="syncBtn" data-action="sync" data-sync="idle" aria-label="Sync data now" title="Sync">
+            <svg class="sync-ic ic-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 17.5A4.5 4.5 0 0 0 17.5 9h-1.2A7 7 0 1 0 5 15.5"/><path d="M12 20v-8M9 15l3-3 3 3"/></svg>
+            <svg class="sync-ic ic-loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
+            <svg class="sync-ic ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+            <span class="sync-label">Sync</span>
+            <span class="sync-count" id="syncCount" data-sync-count="0" aria-hidden="true">0</span>
+          </button>
+          <button type="button" class="top-sync-btn" id="fetchBtn" data-action="fetch" data-fetch="idle" aria-label="Fetch cloud data" title="Fetch">
+            <svg class="sync-ic ic-cloud-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 16.5A4.5 4.5 0 0 0 17.5 8h-1.2A7 7 0 1 0 5 15"/><path d="M12 11v9M8.5 16.5 12 20l3.5-3.5"/></svg>
+            <svg class="sync-ic ic-loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
+            <svg class="sync-ic ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+            <span class="sync-label fetch-label">Fetch</span>
+          </button>
+        </div>
       </header>
 
       <!-- Dashboard -->
@@ -2146,22 +2178,6 @@ html[dir="rtl"] .quick-action .quick-icon svg, html[dir="rtl"] .overdue .icon-mi
             </span>
             <span>Attendance</span>
           </button>
-          <button type="button" class="quick-action" id="syncBtn" data-action="sync" data-sync="idle" aria-label="Sync data now">
-            <span class="quick-icon tile-good" aria-hidden="true">
-              <svg class="sync-ic ic-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 17.5A4.5 4.5 0 0 0 17.5 9h-1.2A7 7 0 1 0 5 15.5"/><path d="M12 20v-8M9 15l3-3 3 3"/></svg>
-              <svg class="sync-ic ic-loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
-              <svg class="sync-ic ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
-            </span>
-            <span class="sync-label">Sync now</span>
-          </button>
-          <button type="button" class="quick-action" id="fetchBtn" data-action="fetch" data-fetch="idle" aria-label="Fetch cloud data">
-            <span class="quick-icon tile-violet" aria-hidden="true">
-              <svg class="sync-ic ic-cloud-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16.5A4.5 4.5 0 0 0 17.5 8h-1.2A7 7 0 1 0 5 15"/><path d="M12 11v9M8.5 16.5 12 20l3.5-3.5"/></svg>
-              <svg class="sync-ic ic-loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
-              <svg class="sync-ic ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
-            </span>
-            <span class="sync-label fetch-label">Fetch</span>
-          </button>
         </section>
 
         <!-- Fee collection chart -->
@@ -2185,14 +2201,6 @@ html[dir="rtl"] .quick-action .quick-icon svg, html[dir="rtl"] .overdue .icon-mi
           </div>
           <div class="x-axis" id="feeXAxis" aria-hidden="true"></div>
 
-          <div class="chart-foot">
-            <span class="overdue">
-              <span class="icon-mini tile-coral" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.8 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
-              </span>
-              <span id="dashOverdueWrap">No overdue fees this month</span>
-            </span>
-          </div>
         </section>
 
         <!-- Attendance trend -->
@@ -2338,9 +2346,9 @@ html[dir="rtl"] .quick-action .quick-icon svg, html[dir="rtl"] .overdue .icon-mi
                 <strong class="hero-foot-value" id="feesOutstanding">—</strong>
               </div>
               <div>
-                <span class="hero-foot-label">Overdue</span>
-                <strong class="hero-foot-value" id="feesOverdue">—</strong>
-                <span class="fees-stat-note" id="feesOverdueFamilies">—</span>
+                <span class="hero-foot-label">Open invoices</span>
+                <strong class="hero-foot-value" id="feesOpen">—</strong>
+                <span class="fees-stat-note" id="feesOpenNote">—</span>
               </div>
             </div>
           </div>
@@ -2599,7 +2607,6 @@ This typically indicates that your device does not have a healthy Internet conne
     [/^(\d+) changes? waiting to sync · tap Sync now$/, function (m) { return m[1] + ' تبدیلی سنک ہونے کی منتظر · ابھی سنک کریں پر ٹیپ کریں'; }],
     [/^(\d+) unsynced changes? on this device\.$/, function (m) { return 'اس ڈیوائس پر ' + m[1] + ' غیر سنک تبدیلی۔'; }],
     [/^(\d+) unsynced changes? on this device\. Tap Sync now to upload\.$/, function (m) { return 'اس ڈیوائس پر ' + m[1] + ' غیر سنک تبدیلی۔ اپلوڈ کے لیے ابھی سنک کریں پر ٹیپ کریں۔'; }],
-    [/^Overdue by (\d+) days?$/, function (m) { return m[1] + ' دن سے واجب الادا'; }],
     [/^Due in (\d+) days?$/, function (m) { return m[1] + ' دن میں واجب'; }],
     [/^Due (.+)$/, function (m) { return 'آخری تاریخ ' + m[1]; }],
     [/^received from (.+)$/, function (m) { return m[1] + ' سے موصول'; }],
@@ -2665,8 +2672,7 @@ This typically indicates that your device does not have a healthy Internet conne
     [/\bFri\b/g, 'جمعہ'], [/\bSat\b/g, 'ہفتہ'], [/\bSun\b/g, 'اتوار'],
     [/\bToday\b/g, 'آج'], [/\bYesterday\b/g, 'کل'],
     [/\bAttendance\b/g, 'حاضری'], [/\bStudents\b/g, 'طلباء'], [/\bFees\b/g, 'فیس'],
-    [/\bcollected\b/g, 'وصول'], [/\bpaid\b/g, 'ادا شدہ'], [/\bunpaid\b/g, 'غیر ادا شدہ'],
-    [/\boverdue\b/g, 'میعاد سے گزرا']
+    [/\bcollected\b/g, 'وصول'], [/\bpaid\b/g, 'ادا شدہ'], [/\bunpaid\b/g, 'غیر ادا شدہ']
   ];
 
   function core(value) {
@@ -2945,22 +2951,20 @@ This typically indicates that your device does not have a healthy Internet conne
   };
   const INVOICE_STATUS_META = {
     paid: { label: 'Paid', cls: 'chip-good' },
-    overdue: { label: 'Overdue', cls: 'chip-danger' },
-    partial: { label: 'Partial', cls: 'chip-warn' },
+    partial: { label: 'Partially paid', cls: 'chip-warn' },
     unpaid: { label: 'Unpaid', cls: 'chip-neutral' }
   };
   const INVOICE_FILTERS = [
     { id: 'all', label: 'All' },
-    { id: 'overdue', label: 'Overdue' },
     { id: 'unpaid', label: 'Unpaid' },
-    { id: 'partial', label: 'Partial' },
+    { id: 'partial', label: 'Partially paid' },
     { id: 'paid', label: 'Paid' }
   ];
   const PAY_METHODS = [
     { id: 'Cash', icon: 'banknote', tint: 'good' },
-    { id: 'Online Transfer', icon: 'send', tint: 'info' },
-    { id: 'Bank Transfer', icon: 'bank', tint: 'violet' },
-    { id: 'Cheque', icon: 'file', tint: 'warn' }
+    { id: 'Easypaisa', icon: 'send', tint: 'info' },
+    { id: 'JazzCash', icon: 'banknote', tint: 'coral' },
+    { id: 'Bank', icon: 'bank', tint: 'violet' }
   ];
   const DEFAULT_CLASSES_FALLBACK = [
     { id: 'nursery', name: 'Nursery', sections: ['A', 'B', 'C'], fee: 2500 },
@@ -3330,6 +3334,29 @@ This typically indicates that your device does not have a healthy Internet conne
     const digits = String(value || '').replace(/\D/g, '');
     if (digits.length !== 13) return '';
     return `${digits.slice(0, 5)}-${digits.slice(5, 12)}-${digits.slice(12)}`;
+  }
+  /* Formats a CNIC as 35202-1234567-1 while the user types or pastes, keeping the caret sensible. */
+  function formatCnicInput(el) {
+    const raw = String(el.value || '');
+    const caret = el.selectionStart == null ? raw.length : el.selectionStart;
+    const digitsBefore = raw.slice(0, caret).replace(/\D/g, '').length;
+    const digits = raw.replace(/\D/g, '').slice(0, 13);
+    let out = digits.slice(0, 5);
+    if (digits.length > 5) out += '-' + digits.slice(5, 12);
+    if (digits.length > 12) out += '-' + digits.slice(12);
+    if (el.value !== out) el.value = out;
+    let pos = out.length;
+    if (digitsBefore < digits.length) {
+      let seen = 0;
+      pos = 0;
+      for (let i = 0; i < out.length; i++) {
+        if (/\d/.test(out.charAt(i))) {
+          seen++;
+          if (seen === digitsBefore) { pos = i + 1; break; }
+        }
+      }
+    }
+    try { el.setSelectionRange(pos, pos); } catch (err) { /* some input types do not support caret positioning */ }
   }
   function addYearsISO(iso, years) {
     const d = parseISODate(iso); if (!d) return iso;
@@ -4702,7 +4729,15 @@ This typically indicates that your device does not have a healthy Internet conne
       else el.textContent = 'Synced with your school workspace';
     }
     const syncBtn = $('#syncBtn');
-    if (syncBtn) syncBtn.setAttribute('aria-label', n > 0 ? `Sync ${n} pending change${n === 1 ? '' : 's'} now` : 'Sync data now');
+    if (syncBtn) {
+      syncBtn.setAttribute('aria-label', n > 0 ? `Sync ${n} pending change${n === 1 ? '' : 's'} now` : 'Sync data now');
+      syncBtn.title = n > 0 ? `Sync · ${n} unsynced change${n === 1 ? '' : 's'}` : 'Sync';
+      const count = $('#syncCount');
+      if (count) {
+        count.textContent = String(n);
+        count.dataset.syncCount = String(n);
+      }
+    }
     const fetchBtn = $('#fetchBtn');
     if (fetchBtn) fetchBtn.setAttribute('aria-label', `Fetch cloud data · Last fetch: ${formatCloudStamp()}`);
   }
@@ -4712,7 +4747,7 @@ This typically indicates that your device does not have a healthy Internet conne
     btn.dataset.sync = mode;
     btn.disabled = mode === 'loading';
     const label = btn.querySelector('.sync-label');
-    if (label) label.textContent = mode === 'loading' ? 'Syncing…' : mode === 'done' ? 'Synced' : 'Sync now';
+    if (label) label.textContent = mode === 'loading' ? 'Syncing…' : mode === 'done' ? 'Synced' : 'Sync';
     btn.setAttribute('aria-busy', mode === 'loading' ? 'true' : 'false');
   }
   function setFetchButton(mode) {
@@ -4721,7 +4756,7 @@ This typically indicates that your device does not have a healthy Internet conne
       btn.disabled = mode === 'loading';
       btn.setAttribute('aria-busy', mode === 'loading' ? 'true' : 'false');
       const label = btn.querySelector('.fetch-label');
-      if (label) label.textContent = mode === 'loading' ? 'Fetching…' : mode === 'done' ? 'Fetched' : (btn.classList.contains('quick-action') ? 'Fetch' : 'Fetch data');
+      if (label) label.textContent = mode === 'loading' ? 'Fetching…' : mode === 'done' ? 'Fetched' : (btn.classList.contains('top-sync-btn') ? 'Fetch' : 'Fetch data');
     });
   }
   function updateFetchUI() { setFetchButton(fetchBusy ? 'loading' : 'idle'); }
@@ -4985,23 +5020,23 @@ This typically indicates that your device does not have a healthy Internet conne
   function getInvoice(id) { return invoices.find((inv) => inv.id === id) || null; }
   function invoicePaid(inv) { return payments.reduce((sum, p) => sum + (p.invoiceId === inv.id ? p.amount : 0), 0); }
   function invoiceBalance(inv) { return Math.max(inv.total - invoicePaid(inv), 0); }
-  function invoiceStatus(inv, today = todayISO()) {
+  function invoiceStatus(inv) {
     const paid = invoicePaid(inv);
     const balance = Math.max(inv.total - paid, 0);
     if (balance <= 0) return 'paid';
-    if (inv.dueDate && inv.dueDate < today) return 'overdue';
     if (paid > 0) return 'partial';
     return 'unpaid';
   }
   function invoiceDueInfo(inv) {
-    if (invoiceStatus(inv) === 'paid') return { text: 'Paid in full', cls: 'is-paid' };
+    if (invoiceStatus(inv) === 'paid') return { text: 'Settled in full', cls: 'is-paid' };
     if (!inv.dueDate) return { text: 'No due date', cls: '' };
     const now = parseISODate(todayISO()); const due = parseISODate(inv.dueDate);
     if (!now || !due) return { text: '', cls: '' };
-    const days = Math.round((now.getTime() - due.getTime()) / 86400000);
-    if (days > 0) return { text: `Overdue by ${days} day${days === 1 ? '' : 's'}`, cls: 'is-overdue' };
+    const days = Math.round((due.getTime() - now.getTime()) / 86400000);
     if (days === 0) return { text: 'Due today', cls: '' };
-    return { text: `Due in ${-days} day${days === -1 ? '' : 's'}`, cls: '' };
+    if (days === 1) return { text: 'Due tomorrow', cls: '' };
+    if (days > 1) return { text: `Due in ${days} days`, cls: '' };
+    return { text: `Due ${formatDate(inv.dueDate)}`, cls: '' };
   }
   function invoicesForMonth(monthKey) { return invoices.filter((inv) => inv.month === monthKey); }
   function getFeeStats(monthKey) {
@@ -5010,14 +5045,12 @@ This typically indicates that your device does not have a healthy Internet conne
     const pays = payments.filter((p) => ids.has(p.invoiceId));
     const billed = invs.reduce((sum, inv) => sum + inv.total, 0);
     const collected = pays.reduce((sum, p) => sum + p.amount, 0);
-    const overdueList = invs.filter((inv) => invoiceStatus(inv) === 'overdue');
-    const overdue = overdueList.reduce((sum, inv) => sum + invoiceBalance(inv), 0);
-    const counts = { paid: 0, partial: 0, unpaid: 0, overdue: 0 };
+    const counts = { paid: 0, partial: 0, unpaid: 0 };
     invs.forEach((inv) => { counts[invoiceStatus(inv)] += 1; });
     return {
       monthKey, invoiceCount: invs.length, paymentCount: pays.length, billed, collected,
       outstanding: Math.max(billed - collected, 0), pctRaw: billed > 0 ? (collected / billed) * 100 : 0,
-      overdue, overdueFamilies: overdueList.length, counts, invoices: invs
+      counts, invoices: invs
     };
   }
   function invoiceStudent(inv) {
@@ -5142,11 +5175,6 @@ This typically indicates that your device does not have a healthy Internet conne
     if (ringFill) {
       ringFill.style.animation = 'none';
       ringFill.style.strokeDashoffset = (188.5 * (1 - (hasInv ? pctClamped / 100 : 0))).toFixed(2);
-    }
-    const wrap = $('#dashOverdueWrap');
-    if (wrap) {
-      if (hasInv && st.overdue > 0) wrap.innerHTML = `Overdue <strong>${lakhRs(st.overdue, 2, 2)}</strong> · <span>${st.overdueFamilies} famil${st.overdueFamilies === 1 ? 'y' : 'ies'}</span>`;
-      else wrap.textContent = 'No overdue fees this month';
     }
   }
 
@@ -5407,10 +5435,6 @@ This typically indicates that your device does not have a healthy Internet conne
   function buildNotifications() {
     const list = [];
     const admin = isAdmin();
-    if (admin) {
-      const st = getFeeStats(currentMonthKey());
-      if (st.overdue > 0) list.push({ id: `fee-overdue-${currentMonthKey()}`, icon: 'bell', tint: 'coral', title: 'Fee overdue', body: `${st.overdueFamilies} invoice${st.overdueFamilies === 1 ? '' : 's'} overdue in ${monthName(currentMonthKey())} · ${formatRs(st.overdue)} outstanding.`, time: 'Today' });
-    }
     const att = getTodayAttendanceStats();
     if (students.length > 0) {
       const unmarked = Math.max(students.length - att.marked, 0);
@@ -5982,7 +6006,7 @@ This typically indicates that your device does not have a healthy Internet conne
     $$('[data-invoice-filter]').forEach((chip) => { const on = chip.dataset.invoiceFilter === state.feeFilter; chip.classList.toggle('is-active', on); chip.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
   function sortInvoices(list) {
-    const rank = { overdue: 0, unpaid: 1, partial: 2, paid: 3 };
+    const rank = { unpaid: 0, partial: 1, paid: 2 };
     return [...list].sort((a, b) => {
       const sa = invoiceStatus(a); const sb = invoiceStatus(b);
       if (rank[sa] !== rank[sb]) return rank[sa] - rank[sb];
@@ -6042,8 +6066,9 @@ This typically indicates that your device does not have a healthy Internet conne
     const bar = $('#feesProgressBar'); if (bar) bar.style.width = `${hasInv ? pctClamped.toFixed(1) : '0'}%`;
     const prog = $('#feesProgress'); if (prog) prog.setAttribute('aria-label', hasInv ? `${pct} percent of fee target collected` : `No invoices for ${monthLabel(month)} yet`);
     setText('feesOutstanding', hasInv ? lakhRs(st.outstanding, 2, 2) : '—');
-    setText('feesOverdue', hasInv ? lakhRs(st.overdue, 2, 2) : '—');
-    setText('feesOverdueFamilies', hasInv ? `${st.overdueFamilies} famil${st.overdueFamilies === 1 ? 'y' : 'ies'}` : '—');
+    const open = Math.max((st.counts.unpaid || 0) + (st.counts.partial || 0), 0);
+    setText('feesOpen', hasInv ? String(open) : '—');
+    setText('feesOpenNote', hasInv ? `${st.counts.unpaid || 0} unpaid · ${st.counts.partial || 0} partial` : '—');
   }
   function renderInvoices() {
     const listEl = $('#invoiceList'); const cardEl = $('#invoiceListCard'); const emptyEl = $('#invoiceEmpty'); const countEl = $('#invoiceCount');
@@ -6608,6 +6633,11 @@ This typically indicates that your device does not have a healthy Internet conne
       return;
     }
     if (!t.closest('#studentForm')) return;
+    if (t.id === 'fCnic') {
+      formatCnicInput(t);
+      clearFieldError('fCnic', 'errCnic');
+      return;
+    }
     if (t.id === 'fAdmission') {
       clearFieldError('fAdmission', 'errAdmission');
       const exp = $('#fExpiry');
