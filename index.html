@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ms-app-version" content="1.6.1">
+<meta name="ms-app-version" content="1.6.2">
 <meta name="ms-native-version" content="3">
 <script>
 /* Boot-time silent code updater: if a newer index.html was downloaded into
@@ -8371,22 +8371,24 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       </div>
       <div class="profile-action-row" style="grid-template-columns:1fr 1fr;margin-bottom:10px"><button type="button" class="btn-primary btn-compact" data-book-add>${ICONS.plus} Add book</button><button type="button" class="btn-secondary btn-compact" data-loan-add>Issue book</button></div>
       <h3 style="margin:8px 0 6px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Catalogue</h3>
-      ${books.length ? `<div class="card student-list-card"><div class="student-list">${books.map((b) => { const active = libraryActiveLoans(b.id).length; const available = Math.max(0, toNum(b.copiesTotal) - active); return `<div class="student-row"><span class="student-avatar tile-info">${esc(initialsOf(b.title || 'BK'))}</span><span class="student-info"><span class="student-name">${esc(b.title || '')}</span><span class="student-meta">${esc(b.author || '')} · ${esc(b.category || '')} · ${esc(b.shelf || '')}</span><span class="student-meta">${available} available · ${active} on loan</span></span><span class="fee-amount-col"><span class="chip ${available > 0 ? 'chip-good' : 'chip-neutral'}">${available}/${toNum(b.copiesTotal)}</span></span></div>`; }).join('')}</div></div>` : '<p class="mini-empty">No books yet.</p>'}
+      ${books.length ? `<div class="card student-list-card"><div class="student-list">${books.map((b) => { const active = libraryActiveLoans(b.id).length; const available = Math.max(0, toNum(b.copiesTotal) - active); return `<div class="student-row"><span class="student-avatar tile-info">${esc(initialsOf(b.title || 'BK'))}</span><span class="student-info"><span class="student-name">${esc(b.title || '')}</span><span class="student-meta">${esc(b.author || '')} · ${esc(b.category || '')} · ${esc(b.shelf || '')}</span><span class="student-meta">${available} available · ${active} on loan</span></span><span class="fee-amount-col"><span class="chip ${available > 0 ? 'chip-good' : 'chip-neutral'}">${available}/${toNum(b.copiesTotal)}</span><button type="button" class="text-btn" data-book-edit="${esc(b.id)}">Edit</button><button type="button" class="text-btn" data-book-delete-row="${esc(b.id)}">Delete</button></span></div>`; }).join('')}</div></div>` : '<p class="mini-empty">No books yet.</p>'}
       <h3 style="margin:12px 0 6px;font:800 10px/1.2 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Active loans</h3>
       ${loans.some((l) => l && !l.returnedOn) ? `<div class="card student-list-card"><div class="student-list">${loans.filter((l) => l && !l.returnedOn).map((l) => { const book = books.find((b) => b.id === l.bookId); const overdue = l.dueOn && l.dueOn < todayISO(); return `<div class="student-row"><span class="student-avatar ${overdue ? 'tile-coral' : 'tile-warn'}">${esc(initialsOf(l.borrowerName || ''))}</span><span class="student-info"><span class="student-name">${esc(book ? book.title : 'Book')}</span><span class="student-meta">${esc(l.borrowerName || '')} · due ${esc(formatDate(l.dueOn))}${overdue ? ' · overdue' : ''}</span></span><span class="fee-amount-col"><button type="button" class="btn-secondary btn-compact" data-loan-return="${esc(l.id)}">Return</button></span></div>`; }).join('')}</div></div>` : '<p class="mini-empty">No active loans.</p>'}
       <div class="receipt-actions"><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
   }
-  function openBookForm() {
+  function openBookForm(bookId) {
+    const book = bookId ? (rawData.libraryBooks || []).find((b) => b && b.id === bookId) : null;
+    if (bookId && !book) return;
     openSheet('bookForm', `
-      <div class="sheet-head"><div><p class="sheet-kicker">Library</p><h2 class="sheet-title" id="sheetTitle">Add book</h2></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close book form">${ICONS.x}</button></div>
-      <form class="form" id="bookForm" novalidate>
-        <div class="field"><label for="bkTitle">Title</label><input id="bkTitle" name="title" type="text" maxlength="120" autocomplete="off"></div>
-        <div class="form-row"><div class="field"><label for="bkAuthor">Author</label><input id="bkAuthor" name="author" type="text" maxlength="80" autocomplete="off"></div><div class="field"><label for="bkCategory">Category</label><input id="bkCategory" name="category" type="text" maxlength="50" autocomplete="off"></div></div>
-        <div class="form-row"><div class="field"><label for="bkIsbn">ISBN</label><input id="bkIsbn" name="isbn" type="text" maxlength="40" autocomplete="off"></div><div class="field"><label for="bkShelf">Shelf</label><input id="bkShelf" name="shelf" type="text" maxlength="20" autocomplete="off"></div></div>
-        <div class="field"><label for="bkCopies">Total copies</label><input id="bkCopies" name="copies" type="text" inputmode="numeric" maxlength="4" value="1" autocomplete="off"></div>
+      <div class="sheet-head"><div><p class="sheet-kicker">Library</p><h2 class="sheet-title" id="sheetTitle">${book ? 'Edit book' : 'Add book'}</h2></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close book form">${ICONS.x}</button></div>
+      <form class="form" id="bookForm" data-id="${book ? esc(book.id) : ''}" novalidate>
+        <div class="field"><label for="bkTitle">Title</label><input id="bkTitle" name="title" type="text" maxlength="120" autocomplete="off" value="${book ? esc(book.title || '') : ''}"></div>
+        <div class="form-row"><div class="field"><label for="bkAuthor">Author</label><input id="bkAuthor" name="author" type="text" maxlength="80" autocomplete="off" value="${book ? esc(book.author || '') : ''}"></div><div class="field"><label for="bkCategory">Category</label><input id="bkCategory" name="category" type="text" maxlength="50" autocomplete="off" value="${book ? esc(book.category || '') : ''}"></div></div>
+        <div class="form-row"><div class="field"><label for="bkIsbn">ISBN</label><input id="bkIsbn" name="isbn" type="text" maxlength="40" autocomplete="off" value="${book ? esc(book.isbn || '') : ''}"></div><div class="field"><label for="bkShelf">Shelf</label><input id="bkShelf" name="shelf" type="text" maxlength="20" autocomplete="off" value="${book ? esc(book.shelf || '') : ''}"></div></div>
+        <div class="field"><label for="bkCopies">Total copies</label><input id="bkCopies" name="copies" type="text" inputmode="numeric" maxlength="4" value="${book ? toNum(book.copiesTotal) : 1}" autocomplete="off"></div>
         <p class="field-error" id="errBook" hidden></p>
-        <button type="submit" class="btn-primary">Add book</button>
-      </form>`);
+        <button type="submit" class="btn-primary">${book ? 'Save changes' : 'Add book'}</button>
+      </form>${book ? `<div class="receipt-actions"><button type="button" class="btn-danger-ghost" data-book-delete="${esc(book.id)}">Delete book</button></div>` : ''}`);
   }
   function saveBookForm(form) {
     const val = (n) => String((form.elements[n] && form.elements[n].value) || '').trim();
@@ -8396,10 +8398,29 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (!Number.isFinite(copies) || copies < 1 || copies > 500) { fail('Enter a valid number of copies.'); return; }
     if (!Array.isArray(rawData.libraryBooks)) rawData.libraryBooks = [];
     const now = nowISO();
-    rawData.libraryBooks.push({ id: uid('book'), title, author: val('author'), category: val('category'), isbn: val('isbn'), shelf: val('shelf'), copiesTotal: Math.round(copies), isDemo: false, createdAt: now, updatedAt: now });
-    saveCurrentDatasets(['libraryBooks'], 'Book added');
+    const id = form.dataset.id || '';
+    const existing = id ? rawData.libraryBooks.find((b) => b && b.id === id) : null;
+    if (existing) {
+      existing.title = title; existing.author = val('author'); existing.category = val('category'); existing.isbn = val('isbn'); existing.shelf = val('shelf'); existing.copiesTotal = Math.round(copies); existing.updatedAt = now;
+    } else {
+      rawData.libraryBooks.push({ id: uid('book'), title, author: val('author'), category: val('category'), isbn: val('isbn'), shelf: val('shelf'), copiesTotal: Math.round(copies), isDemo: false, createdAt: now, updatedAt: now });
+    }
+    saveCurrentDatasets(['libraryBooks'], existing ? 'Book updated' : 'Book added');
     openLibrarySheet();
-    showToast('Book added.');
+    showToast(existing ? 'Book updated.' : 'Book added.');
+  }
+  function deleteBook(bookId) {
+    if (!isAdmin()) return;
+    const book = (rawData.libraryBooks || []).find((b) => b && b.id === bookId); if (!book) return;
+    if (libraryActiveLoans(bookId).length) { showToast('This book has active loans. Return them first.'); return; }
+    rawData.libraryBooks = rawData.libraryBooks.filter((b) => b && b.id !== bookId);
+    const related = (rawData.libraryLoans || []).filter((l) => l && l.bookId === bookId);
+    rawData.libraryLoans = (rawData.libraryLoans || []).filter((l) => !(l && l.bookId === bookId));
+    stageV2Delete('libraryBooks', bookId);
+    related.forEach((l) => stageV2Delete('libraryLoans', l.id));
+    saveCurrentDatasets(['libraryBooks', 'libraryLoans'], 'Book deleted');
+    openLibrarySheet();
+    showToast(`“${book.title || 'Book'}” deleted.`);
   }
   function openLoanForm() {
     const books = rawData.libraryBooks || [];
@@ -8457,7 +8478,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     openSheet('certificates', `
       <div class="sheet-head"><div><p class="sheet-kicker">Administration</p><h2 class="sheet-title" id="sheetTitle">Certificates</h2><p class="sheet-sub">${list.length} issued</p></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close certificates">${ICONS.x}</button></div>
       <div class="profile-action-row" style="grid-template-columns:1fr;margin-bottom:10px"><button type="button" class="btn-primary btn-compact" data-cert-add>${ICONS.plus} Issue certificate</button></div>
-      ${list.length ? `<div class="card student-list-card"><div class="student-list">${list.map((c) => { const s = getStudent(c.studentId); return `<div class="student-row"><span class="student-avatar tile-warn">${esc(initialsOf(s ? studentName(s) : 'C'))}</span><span class="student-info"><span class="student-name">${esc(s ? studentName(s) : 'Student')}</span><span class="student-meta">${esc(c.certNo || '')} · ${esc(certTypeLabel(c.type))} · ${esc(formatDate(c.issuedOn))}</span></span><span class="fee-amount-col"><button type="button" class="btn-secondary btn-compact" data-cert-view="${esc(c.id)}">View</button></span></div>`; }).join('')}</div></div>` : '<p class="mini-empty">No certificates issued yet.</p>'}
+      ${list.length ? `<div class="card student-list-card"><div class="student-list">${list.map((c) => { const s = getStudent(c.studentId); return `<div class="student-row"><span class="student-avatar tile-warn">${esc(initialsOf(s ? studentName(s) : 'C'))}</span><span class="student-info"><span class="student-name">${esc(s ? studentName(s) : 'Student')}</span><span class="student-meta">${esc(c.certNo || '')} · ${esc(certTypeLabel(c.type))} · ${esc(formatDate(c.issuedOn))}</span></span><span class="fee-amount-col"><button type="button" class="btn-secondary btn-compact" data-cert-view="${esc(c.id)}">View</button><button type="button" class="text-btn" data-cert-delete="${esc(c.id)}">Delete</button></span></div>`; }).join('')}</div></div>` : '<p class="mini-empty">No certificates issued yet.</p>'}
       <div class="receipt-actions"><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
   }
   function openCertificateForm() {
@@ -8517,6 +8538,15 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     root.innerHTML = `<div style="font-family:Georgia,serif;max-width:720px;margin:0 auto;padding:26px;border:2px solid #2463eb;text-align:center;color:#111"><div style="font:700 11px/1.4 Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#2463eb">${esc(school)}</div><h1 style="font-size:22px;margin:14px 0 4px">${esc(certTypeLabel(cert.type))}</h1><p style="font:600 10px/1.4 Arial,sans-serif;color:#666">Certificate No. ${esc(cert.certNo || '')}</p><p style="font-size:14px;line-height:2;text-align:left;margin-top:28px">This is to certify that <strong>${esc(studentName(s))}</strong>, son/daughter of <strong>${esc(studentGuardianName(s) || '—')}</strong>, is a bona fide student of this school in <strong>${esc(classLabel(s))}</strong>.</p>${cert.purpose ? `<p style="font-size:14px;line-height:2;text-align:left">Purpose: <strong>${esc(cert.purpose)}</strong></p>` : ''}${cert.remarks ? `<p style="font-size:14px;line-height:2;text-align:left">${esc(cert.remarks)}</p>` : ''}<p style="font:600 10px/1.4 Arial,sans-serif;color:#666;margin-top:30px;text-align:left">Issued on ${esc(formatDate(cert.issuedOn))} · ${esc(SESSION_NAME)}</p>${signature ? `<p style="margin:30px 0 0;text-align:right"><img src="${esc(signature)}" alt="" style="height:38px;max-width:140px;object-fit:contain"></p>` : ''}<p style="font:600 10px/1.4 Arial,sans-serif;color:#666;margin-top:6px;text-align:right">Principal signature</p></div>`;
     if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') window.AndroidBridge.printPage(); else window.print();
   }
+  function deleteCertificate(id) {
+    if (!isAdmin()) return;
+    const cert = (rawData.certificates || []).find((c) => c && c.id === id); if (!cert) return;
+    rawData.certificates = (rawData.certificates || []).filter((c) => c && c.id !== id);
+    stageV2Delete('certificates', id);
+    saveCurrentDatasets(['certificates'], 'Certificate deleted');
+    openCertificatesSheet();
+    showToast(`Certificate ${cert.certNo || ''} deleted.`);
+  }
 
   /* ---------- Reports ---------- */
   function openReportsSheet() {
@@ -8542,7 +8572,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
         <button type="button" class="btn-secondary btn-compact" data-report="library">Library CSV</button>
         <button type="button" class="btn-secondary btn-compact" data-report="ledger">Accounts CSV</button>
       </div>
-      <div class="receipt-actions"><button type="button" class="btn-primary" data-report-print>Print summary</button><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
+      <div class="receipt-actions"><button type="button" class="btn-primary" data-report-print-fees>Print fee report</button><button type="button" class="btn-secondary" data-report-print-att>Print attendance report</button><button type="button" class="btn-secondary" data-report-print>Print summary</button><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
   }
   function exportLibraryCsv() {
     const books = rawData.libraryBooks || [];
@@ -8562,6 +8592,23 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const school = (rawData.settings && (rawData.settings.nameEn || rawData.settings.name)) || 'MySchool';
     let root = document.getElementById('printRoot'); if (!root) { root = document.createElement('div'); root.id = 'printRoot'; root.className = 'print-root'; document.body.appendChild(root); }
     root.innerHTML = `<div style="font-family:Arial,sans-serif;max-width:720px;margin:0 auto;color:#111"><h1 style="font-size:20px;margin:0 0 2px">${esc(school)}</h1><p style="margin:0 0 18px;color:#555;font-size:12px">School summary · ${esc(formatLongDate(todayISO()))} · ${esc(SESSION_NAME)}</p><table style="width:100%;border-collapse:collapse;font-size:13px">${[['Students', students.length], ['Staff', rawStaffList().length], ['Collected this month', formatRs(st.collected)], ['Unpaid fees', formatRs(st.outstanding)], ['Attendance today', att.rate === null ? 'Not marked' : att.rate.toFixed(1) + '%'], ['Library active loans', activeLoans]].map(([k, v]) => `<tr><td style="padding:7px 0;border-bottom:1px solid #ddd;color:#555">${esc(k)}</td><td style="text-align:right;font-weight:700">${esc(String(v))}</td></tr>`).join('')}</table></div>`;
+    if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') window.AndroidBridge.printPage(); else window.print();
+  }
+  function printFeesReport() {
+    const month = currentMonthKey(); const st = getFeeStats(month);
+    const list = invoicesForMonth(month).slice().sort((a, b) => String(a.invoiceNo).localeCompare(String(b.invoiceNo)));
+    if (!list.length) { showToast(`No invoices for ${monthLabel(month)} to print.`); return; }
+    const school = (rawData.settings && (rawData.settings.nameEn || rawData.settings.name)) || 'MySchool';
+    let root = document.getElementById('printRoot'); if (!root) { root = document.createElement('div'); root.id = 'printRoot'; root.className = 'print-root'; document.body.appendChild(root); }
+    root.innerHTML = `<div style="font-family:Arial,sans-serif;max-width:760px;margin:0 auto;color:#111"><h1 style="font-size:20px;margin:0 0 2px">${esc(school)}</h1><p style="margin:0 0 14px;color:#555;font-size:12px">Fee ledger · ${esc(monthLabel(month))} · ${esc(SESSION_NAME)}</p><p style="font-size:12px;margin:0 0 12px">Billed <strong>${esc(formatRs(st.billed))}</strong> · Collected <strong>${esc(formatRs(st.collected))}</strong> · Outstanding <strong>${esc(formatRs(st.outstanding))}</strong></p><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${['Invoice', 'Student', 'Class', 'Total', 'Paid', 'Balance', 'Status'].map((h) => `<th style="text-align:left;border-bottom:1px solid #222;padding:4px 2px">${h}</th>`).join('')}</tr></thead><tbody>${list.map((inv) => { const s = invoiceStudent(inv); const meta = INVOICE_STATUS_META[invoiceStatus(inv)] || { label: invoiceStatus(inv) }; return `<tr>${[inv.invoiceNo, studentName(s), invoiceClassLabel(inv, s), formatRs(inv.total), formatRs(invoicePaid(inv)), formatRs(invoiceBalance(inv)), meta.label].map((c) => `<td style="padding:4px 2px;border-bottom:1px solid #ddd">${esc(c)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+    if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') window.AndroidBridge.printPage(); else window.print();
+  }
+  function printAttendanceReport() {
+    const month = currentMonthKey(); const data = monthlyAttendanceData(month, 'all');
+    if (!data.hasAny) { showToast(`No attendance records for ${monthLabel(month)} to print.`); return; }
+    const school = (rawData.settings && (rawData.settings.nameEn || rawData.settings.name)) || 'MySchool';
+    let root = document.getElementById('printRoot'); if (!root) { root = document.createElement('div'); root.id = 'printRoot'; root.className = 'print-root'; document.body.appendChild(root); }
+    root.innerHTML = `<div style="font-family:Arial,sans-serif;max-width:760px;margin:0 auto;color:#111"><h1 style="font-size:20px;margin:0 0 2px">${esc(school)}</h1><p style="margin:0 0 14px;color:#555;font-size:12px">Monthly attendance register · ${esc(monthLabel(month))} · ${esc(SESSION_NAME)}</p><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;border-bottom:1px solid #222;padding:5px 2px">Student</th><th style="text-align:left;border-bottom:1px solid #222">Class</th><th style="border-bottom:1px solid #222">Present</th><th style="border-bottom:1px solid #222">Late</th><th style="border-bottom:1px solid #222">Absent</th><th style="border-bottom:1px solid #222">Leave</th><th style="border-bottom:1px solid #222">Rate</th></tr></thead><tbody>${data.list.map((x) => `<tr><td style="padding:4px 2px;border-bottom:1px solid #ddd">${esc(studentName(x.student))}</td><td style="border-bottom:1px solid #ddd">${esc(classLabel(x.student))}</td><td style="text-align:center;border-bottom:1px solid #ddd">${x.present}</td><td style="text-align:center;border-bottom:1px solid #ddd">${x.late}</td><td style="text-align:center;border-bottom:1px solid #ddd">${x.absent}</td><td style="text-align:center;border-bottom:1px solid #ddd">${x.leave}</td><td style="text-align:center;border-bottom:1px solid #ddd">${x.rate === null ? '—' : x.rate.toFixed(1) + '%'}</td></tr>`).join('')}</tbody></table></div>`;
     if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') window.AndroidBridge.printPage(); else window.print();
   }
 
@@ -8969,6 +9016,12 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const delSalaryBtn = target.closest('[data-delete-salary]');
     if (delSalaryBtn) { deleteSalaryPayment(delSalaryBtn.dataset.deleteSalary); return; }
     if (target.closest('[data-book-add]')) { openBookForm(); return; }
+    const bookEditBtn = target.closest('[data-book-edit]');
+    if (bookEditBtn) { openBookForm(bookEditBtn.dataset.bookEdit); return; }
+    const bookDeleteBtn = target.closest('[data-book-delete-row]');
+    if (bookDeleteBtn) { deleteBook(bookDeleteBtn.dataset.bookDeleteRow); return; }
+    const bookDeleteFormBtn = target.closest('[data-book-delete]');
+    if (bookDeleteFormBtn) { deleteBook(bookDeleteFormBtn.dataset.bookDelete); return; }
     if (target.closest('[data-loan-add]')) { openLoanForm(); return; }
     const loanReturnBtn = target.closest('[data-loan-return]');
     if (loanReturnBtn) { returnLoan(loanReturnBtn.dataset.loanReturn); return; }
@@ -8977,6 +9030,8 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     if (certViewBtn) { openCertificateView(certViewBtn.dataset.certView); return; }
     const certPrintBtn = target.closest('[data-print-cert]');
     if (certPrintBtn) { printCertificate(certPrintBtn.dataset.printCert); return; }
+    const certDeleteBtn = target.closest('[data-cert-delete]');
+    if (certDeleteBtn) { deleteCertificate(certDeleteBtn.dataset.certDelete); return; }
     const reportBtn = target.closest('[data-report]');
     if (reportBtn) {
       const kind = reportBtn.dataset.report;
@@ -8989,6 +9044,8 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       return;
     }
     if (target.closest('[data-report-print]')) { printReportSummary(); return; }
+    if (target.closest('[data-report-print-fees]')) { printFeesReport(); return; }
+    if (target.closest('[data-report-print-att]')) { printAttendanceReport(); return; }
     if (target.closest('[data-add-class-row]')) { appendSettingsClassRow(); return; }
     if (target.closest('[data-add-period-row]')) { appendSettingsPeriodRow(); return; }
     const removeClassRow = target.closest('[data-remove-class-row]');
