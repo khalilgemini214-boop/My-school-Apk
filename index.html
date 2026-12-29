@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ms-app-version" content="1.6.9">
+<meta name="ms-app-version" content="1.7.0">
 <meta name="ms-native-version" content="5">
 <script>
 /* Boot-time silent code updater: if a newer index.html was downloaded into
@@ -1535,6 +1535,18 @@ html[data-theme="midnight"] .decor-midnight { display: block; }
 .fees-summary-stats > div { min-width: 0; }
 .fees-summary-stats > div + div { padding-left: 14px; border-left: 1px solid var(--hero-line); }
 .fees-stat-note { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 600; line-height: 1.3; color: var(--hero-muted); }
+.fees-compact { padding: 12px 14px; margin-bottom: 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.fees-compact .hero-kicker { color: var(--accent-text); font-size: 9px; }
+.fees-compact .hero-amount { margin: 0; color: var(--ink); font-size: 27px; }
+.fees-compact .hero-target { margin-top: 3px; color: var(--muted); font-size: 10px; }
+.fees-compact .fees-summary-main { align-items: center; margin-top: 7px; }
+.fees-compact .fees-pct-pill { margin-bottom: 0; padding: 5px 9px; border-color: var(--line); background: var(--accent-soft); color: var(--accent-text); font-size: 11px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.fees-compact .fees-progress { height: 6px; margin-top: 9px; background: var(--line); }
+.fees-compact .fees-progress span { background: var(--accent); }
+.fees-compact .fees-summary-stats { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); }
+.fees-compact .fees-summary-stats > div + div { border-left: 1px solid var(--line); }
+.fees-compact .hero-foot-label, .fees-compact .fees-stat-note { color: var(--muted); }
+.fees-compact .hero-foot-value { margin-top: 2px; color: var(--ink); font-size: 13px; }
 
 .seg-control {
   display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
@@ -1998,6 +2010,267 @@ html[dir="rtl"] .btn-hero svg { transform: scaleX(-1); }
 html[dir="rtl"] .auth-submit svg { transform: scaleX(-1); }
 html[dir="rtl"] .btn-add { height: auto; min-height: 40px; padding: 6px 10px 6px 12px; line-height: 1.6 !important; }
 html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
+.cert-paper{background:#fff;color:#12203f}
+.cert-frame{border:1.5px solid #b7c6e6;border-radius:8px;padding:24px 28px 18px;position:relative;background:linear-gradient(180deg,#fbfdff 0%,#ffffff 32%)}
+.cert-frame::before{content:'';position:absolute;inset:6px;border:1px solid #e3d6b0;border-radius:5px;pointer-events:none}
+.cert-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;position:relative;z-index:1}
+.cert-meta{text-align:right;flex:0 0 auto}
+.cert-meta span{display:block;font-size:8px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#8a7a4a}
+.cert-meta strong{display:block;font-size:12.5px;font-weight:800;color:#12203f;margin-top:3px;font-variant-numeric:tabular-nums}
+.cert-meta small{display:block;font-size:9px;color:#68789c;margin-top:2px}
+.cert-ornament{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 5px;position:relative;z-index:1}
+.cert-ornament span{height:1px;flex:0 1 150px;background:linear-gradient(90deg,transparent,#cfb676)}
+.cert-ornament span:last-child{background:linear-gradient(90deg,#cfb676,transparent)}
+.cert-ornament em{width:30px;height:30px;border-radius:999px;display:grid;place-items:center;background:#f7f1df;color:#9b7b38;font-style:normal;border:1px solid #e4d4a8}
+.cert-ornament em .ic{width:15px;height:15px}
+.cert-heading{text-align:center;position:relative;z-index:1}
+.cert-heading span{display:block;font-size:8.8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7c8aa9}
+.cert-heading h1{margin:5px 0 0;font-family:var(--font-display),sans-serif;font-size:23px;font-weight:800;letter-spacing:.06em;color:#15346e;line-height:1.2}
+.cert-body{max-width:660px;margin:15px auto 0;position:relative;z-index:1}
+.cert-body p{margin:0 0 9px;font-size:11.2px;line-height:1.85;color:#26375c;text-align:center}
+.cert-body p strong{color:#12203f;font-weight:800}
+.cert-body .cert-remarks{font-size:10.6px;color:#45557a;margin-top:2px}
+.cert-detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 0;position:relative;z-index:1}
+.cert-detail-grid > div{padding:8px 9px;border-radius:8px;background:#f7f9fe;border:1px solid #e6ecf8;text-align:center;min-width:0}
+.cert-detail-grid span{display:block;font-size:7.8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#7a88a8;line-height:1.3;margin-bottom:2px}
+.cert-detail-grid strong{display:block;font-size:10.4px;font-weight:800;color:#1a2a4e;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cert-sign-row{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:22px 10px 0;position:relative;z-index:1}
+.cert-sign-row > div{flex:1 1 0;max-width:210px;text-align:center}
+.cert-sign-row .sig-line{display:block;height:1px;background:#b8c4dc;margin-bottom:5px}
+.cert-sign-row small{font-size:8.6px;font-weight:600;color:#63739a;line-height:1.4}
+.cert-seal{flex:0 0 80px !important;max-width:80px !important;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cert-seal-ring{width:54px;height:54px;border-radius:999px;border:1.5px dashed #b79a5c;display:grid;place-items:center;background:#fcf8ec;color:#9b7b38;font-weight:800;font-family:var(--font-display),sans-serif;font-size:20px;overflow:hidden}
+.cert-seal-ring img{width:100%;height:100%;object-fit:contain;padding:5px;background:#fff}
+.cert-paper .report-foot{margin-top:15px;padding-top:8px;border-top:1px solid #eef2fa;font-size:8.2px}
+.report-paper{
+  background:#fff;color:#12203f;padding:26px 28px 22px;line-height:1.4;font-family:var(--font-body),'Segoe UI',system-ui,sans-serif;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.report-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.report-school{display:flex;align-items:center;gap:11px;min-width:0}
+.report-logo{width:46px;height:46px;flex:0 0 46px;border-radius:12px;display:grid;place-items:center;overflow:hidden;background:#eef4ff;color:#1f56d8;font-weight:800;font-size:20px;border:1px solid #dbe6ff}
+.report-logo img{width:100%;height:100%;object-fit:contain;background:#fff;padding:4px}
+.report-school h2{margin:0;font-family:var(--font-display),sans-serif;font-size:17px;line-height:1.2;font-weight:800;letter-spacing:-.025em;color:#12203f}
+.receipt-school h2[lang="ur"],.report-school h2[lang="ur"],.onb-top-brand strong[lang="ur"],.onb-rev-school strong[lang="ur"]{font-family:'Noto Nastaliq Urdu', var(--font-body);font-weight:500;letter-spacing:0;line-height:1.9}
+.receipt-school h2[lang="ur"],.report-school h2[lang="ur"]{font-size:13px}
+.report-school .report-urdu{margin:1px 0 0;font-family:'Noto Nastaliq Urdu', var(--font-body);font-size:11px;line-height:1.9;color:#45557a;text-align:left}
+.report-school .report-campus{display:block;font-size:10px;font-weight:600;color:#68789c;margin-top:1px}
+.report-title{text-align:right;flex:0 0 auto}
+.report-title span{display:block;font-size:8.8px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#2463eb}
+.report-title strong{display:block;font-size:14px;font-weight:800;color:#12203f;margin-top:3px;letter-spacing:-.01em}
+.report-title small{display:block;font-size:9.6px;color:#68789c;margin-top:2px}
+.report-rule{height:2px;background:linear-gradient(90deg,#2463eb 0 58px,#e3e9f5 58px 100%);border-radius:2px;margin:14px 0 12px}
+.report-summary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:13px}
+.report-summary > div{padding:8px 9px;border-radius:8px;background:#f6f8fe;border:1px solid #e6ecf8;min-width:0}
+.report-summary span{display:block;font-size:7.9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7a88a8;line-height:1.3;margin-bottom:2px}
+.report-summary strong{display:block;font-size:13px;font-weight:800;color:#1a2a4e;font-variant-numeric:tabular-nums;line-height:1.2}
+.report-table{width:100%;border-collapse:collapse;margin-bottom:9px}
+.report-table th{padding:6px 6px;background:#f3f6fd;font-size:8px;letter-spacing:.06em;text-transform:uppercase;color:#66769a;font-weight:700;text-align:left;border-bottom:1px solid #dfe6f4}
+.report-table th.num,.report-table td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.report-table th:first-child{border-radius:6px 0 0 6px}
+.report-table th:last-child{border-radius:0 6px 6px 0}
+.report-table td{padding:6px 6px;font-size:9.8px;color:#26375c;border-bottom:1px solid #eef2fa;vertical-align:middle}
+.report-table td.report-name{font-weight:700;color:#12203f}
+.report-rate{display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:20px;padding:0 6px;border-radius:999px;font-size:9.2px;font-weight:800}
+.report-rate--good{background:#e7f6ee;color:#067647}
+.report-rate--warn{background:#fff3e0;color:#b54708}
+.report-rate--low{background:#feeceb;color:#b42318}
+.report-rate--none{background:#f2f5f9;color:#667085}
+.report-note{margin:0 0 8px;font-size:8.8px;line-height:1.5;color:#68789c}
+.report-sign-row{display:flex;justify-content:space-between;gap:28px;margin-top:26px;padding:0 4px}
+.report-sign-row > div{flex:1 1 0;text-align:center;max-width:230px}
+.report-sign-row .sig-line{display:block;height:1px;background:#b8c4dc;margin-bottom:5px}
+.report-sign-row small{font-size:8.8px;font-weight:600;color:#63739a;letter-spacing:.02em;line-height:1.4}
+.report-foot{margin-top:14px;padding-top:8px;border-top:1px solid #eef2fa;display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:8.4px;color:#7a88a8;line-height:1.5}
+/* Report print paper */
+.rp-paper .report-title strong{max-width:360px;line-height:1.25}
+.rp-print-summary{grid-template-columns:repeat(4,minmax(0,1fr)) !important;margin-bottom:12px}
+.rp-print-summary > div{padding:8px 9px}
+.rp-paper-scroll{width:100%;overflow:visible}
+.rp-paper-table{width:100%;border-collapse:collapse;margin-bottom:8px}
+.rp-paper-table th:first-child,.rp-paper-table td:first-child{display:table-cell !important}
+.rp-paper-table th{padding:6px 6px;background:#f3f6fd;font-size:7.8px;letter-spacing:.055em;text-transform:uppercase;color:#66769a;font-weight:700;text-align:left;border-bottom:1px solid #e6ebf6;white-space:nowrap}
+.rp-paper-table th:first-child{border-radius:6px 0 0 6px}
+.rp-paper-table th:last-child{border-radius:0 6px 6px 0}
+.rp-paper-table td{padding:6px 6px;font-size:9.2px;color:#26375c;border-bottom:1px solid #eef2fa;vertical-align:top;line-height:1.45;overflow-wrap:anywhere}
+.rp-paper-table td:first-child{font-weight:700;color:#12203f}
+.rp-paper-table th.num,.rp-paper-table td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rp-paper-notes{margin:2px 0 8px}
+.rp-paper-notes .report-note{margin:0 0 4px}
+.rp-paper-notes .report-note:last-child{margin-bottom:0}
+.idcard-modal-actions{background:var(--surface)}
+.idcard-sheet{display:flex;flex-direction:column;align-items:center;gap:13px;padding:14px 18px 16px;background:
+  radial-gradient(rgba(47,107,255,.06) 1px, transparent 1.2px) 0 0/16px 16px, var(--surface-2)}
+.idcard-sheet-head{text-align:center;line-height:1.35}
+.idcard-sheet-head strong{display:block;font-family:var(--font-display);font-size:14px;font-weight:800;letter-spacing:-.015em;color:var(--ink)}
+.idcard-sheet-head span{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+.idcard-slot{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0}
+.idcard-side-label{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.idcard-print-hint{display:flex;align-items:flex-start;gap:7px;max-width:520px;margin:2px 0 0;font-size:10.4px;line-height:1.55;color:var(--ink-2);text-align:left}
+.idcard-print-hint .ic{width:14px;height:14px;flex:0 0 14px;margin-top:1px;color:var(--brand)}
+
+/* The card is laid out entirely in em units. Changing font-size + box size scales every detail,
+   so the screen preview and the 85.6 x 54 mm print card are the same layout. */
+.idcard{
+  width:520px;height:328px;font-size:11px;flex:0 0 auto;display:flex;flex-direction:column;overflow:hidden;position:relative;
+  font-family:var(--font-body);line-height:1.25;color:#0f172a;background:#fff;border-radius:18px;text-align:left;
+  box-shadow:0 22px 46px -26px rgba(15,23,42,.5),0 0 0 1px #d9e2f2;
+}
+.theme-d .idcard{box-shadow:0 24px 48px -26px rgba(28,48,128,.5),0 0 0 1px #d9e2f2}
+
+/* Front */
+.idc-head{display:flex;align-items:center;gap:.8em;padding:.56em .95em .52em;background:linear-gradient(135deg,#0f2a66 0%,#1d4ed8 55%,#2563eb 100%);color:#fff;flex:0 0 auto}
+.idc-logo{width:2.85em;height:2.85em;flex:0 0 2.85em;border-radius:.68em;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);display:grid;place-items:center;overflow:hidden;font-family:var(--font-display);font-weight:800;font-size:1.1em}
+.idc-logo img{width:100%;height:100%;object-fit:contain;background:#fff;padding:.22em;display:block}
+.idc-title{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start}
+.idc-title strong{display:block;max-width:100%;font-family:var(--font-display);font-size:1.06em;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idc-title .idc-urdu{display:block;max-width:100%;font-family:'Noto Nastaliq Urdu', var(--font-body);font-size:.88em;font-weight:500;line-height:1.62;color:rgba(255,255,255,.94);text-align:left;margin-top:.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idc-title small{display:block;max-width:100%;font-size:.54em;font-weight:600;letter-spacing:.08em;color:rgba(255,255,255,.74);text-transform:uppercase;margin-top:.44em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idc-expiry{flex:0 0 auto;text-align:center;padding:.36em .72em .4em;border-radius:.62em;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);line-height:1.15}
+.idc-expiry em{display:block;font-style:normal;font-size:.49em;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.82)}
+.idc-expiry b{display:block;font-family:var(--font-display);font-size:.8em;font-weight:800;letter-spacing:.01em;color:#fff;white-space:nowrap;margin-top:.2em}
+
+.idc-body{display:flex;flex-direction:column;gap:.62em;padding:.58em .9em .55em;flex:1 1 auto;min-height:0;background:linear-gradient(180deg,#ffffff 0%,#f5f8ff 100%)}
+.idc-info-top{min-width:0;flex:0 0 auto}
+.idc-caption{display:block;font-size:.62em;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:#2563eb;line-height:1.2}
+.idcard .idc-name,.app .modal .idcard .idc-name{font-family:var(--font-display);font-size:2.3em;font-weight:800;line-height:1.06;letter-spacing:-.025em;margin:.1em 0 0;color:#0f172a;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.idc-chips{display:flex;flex-wrap:wrap;gap:.36em;margin:.42em 0 0}
+.idc-chips span{display:inline-flex;align-items:center;height:1.75em;padding:0 .72em;border-radius:99em;background:#e6efff;color:#1d4ed8;font-size:.68em;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.idc-main{flex:1 1 auto;min-height:0;display:flex;align-items:stretch;gap:.82em;min-width:0}
+.idc-photo-col{flex:0 0 10.1em;display:flex;flex-direction:column;align-items:center;gap:.36em;min-height:0}
+.idc-photo{position:relative;width:100%;height:auto;flex:1 1 auto;min-height:0;border-radius:.35em;overflow:hidden;display:grid;place-items:center;font-weight:800;font-family:var(--font-display);letter-spacing:.02em;border:.12em solid #fff;box-shadow:0 0 0 1px #d7e0f3;background:#e7edff;color:#2b4dbf;line-height:1;font-size:2.2em}
+.idc-photo.avatar--1{background:#e7edff;color:#2b4dbf}
+.idc-photo.avatar--2{background:#dcf5ef;color:#0f766e}
+.idc-photo.avatar--3{background:#efe6ff;color:#6941c6}
+.idc-photo.avatar--4{background:#ffeedf;color:#b54708}
+.idc-photo .avatar-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.idc-roll{display:inline-flex;align-items:center;height:1.75em;padding:0 .82em;border-radius:99em;background:#122a63;color:#fff;font-size:.68em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;line-height:1;flex:0 0 auto}
+.idc-details{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;padding:.52em .66em;border:1px solid #dee7f7;border-radius:.72em;background:#fff;box-shadow:0 2px 6px -4px rgba(15,42,102,.18)}
+.idc-grid{flex:1 1 auto;min-width:0;height:100%;display:grid;grid-template-columns:1fr 1fr;column-gap:.75em;row-gap:.3em;align-content:space-evenly;margin:0}
+.idc-grid div{min-width:0}
+.idc-grid .idc-grid-wide{grid-column:1 / -1}
+.idc-grid dt{font-size:.66em;font-weight:700;letter-spacing:.075em;text-transform:uppercase;color:#6d7ea0;margin:0;line-height:1.2}
+.idc-grid dd{font-size:1em;font-weight:700;color:#16264d;margin:.14em 0 0;line-height:1.26;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.idc-qr{flex:0 0 11.6em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.34em;min-height:0}
+.idc-qr svg{width:11.6em;height:11.6em;display:block;border-radius:.72em;background:#fff;padding:.34em;box-shadow:0 0 0 1px #d7e0f3}
+.idc-qr small{font-size:.6em;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#5b6b8c;white-space:nowrap;line-height:1.2}
+.idc-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:.8em;padding:.44em .95em;background:#0f2a66;color:rgba(255,255,255,.9);font-size:.6em;font-weight:600;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+.idc-foot span{overflow:hidden;text-overflow:ellipsis}
+.idc-foot span:last-child{color:rgba(255,255,255,.68);flex:0 1 auto}
+
+/* Back */
+.idcard--back{background:linear-gradient(180deg,#ffffff 0%,#f5f8ff 100%)}
+.idc-back-head{display:flex;align-items:center;justify-content:space-between;gap:.9em;padding:.5em .95em .46em;background:linear-gradient(135deg,#0f2a66 0%,#173f9f 60%,#1d4ed8 100%);color:#fff;flex:0 0 auto}
+.idc-back-title{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.idc-back-title strong{display:block;max-width:100%;font-family:var(--font-display);font-size:1.02em;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idc-back-title .idc-back-urdu{display:block;max-width:100%;font-family:'Noto Nastaliq Urdu', var(--font-body);font-size:.86em;font-weight:500;line-height:1.62;color:rgba(255,255,255,.94);text-align:left;margin-top:.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idc-back-tag{flex:0 0 auto;text-align:right;line-height:1.2}
+.idc-back-tag em{display:block;font-style:normal;font-size:.5em;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.idc-back-tag b{display:block;font-family:var(--font-display);font-size:.74em;font-weight:800;letter-spacing:.01em;color:#fff;white-space:nowrap;margin-top:.2em}
+.idc-back-body{flex:1 1 auto;min-height:0;display:flex;gap:.95em;padding:.52em .95em .44em}
+.idc-back-left{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:.46em .9em;align-content:start}
+.idc-back-row{min-width:0}
+.idc-back-row--wide{grid-column:1 / -1}
+.idc-back-row > span{display:block;font-size:.66em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6d7ea0;line-height:1.2}
+.idc-back-row strong{display:block;font-size:.94em;font-weight:700;color:#16264d;margin-top:.14em;line-height:1.3;overflow-wrap:anywhere}
+.idc-back-expiry{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:.8em;padding:.34em .7em .36em;border:1px solid #d7e4ff;border-radius:.58em;background:#edf3ff}
+.idc-back-expiry span{font-size:.66em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1d4ed8;white-space:nowrap}
+.idc-back-expiry strong{font-family:var(--font-display);font-size:1em;font-weight:800;color:#122a63;white-space:nowrap}
+.idc-back-terms{grid-column:1 / -1;margin-top:.04em;padding:.44em .68em .46em;border:1px solid #dde6f6;border-radius:.62em;background:#fff}
+.idc-back-terms > span{display:block;font-size:.66em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1d4ed8;margin-bottom:.28em;line-height:1.2}
+.idc-back-terms ul{list-style:none;margin:0;padding:0;display:grid;gap:.14em}
+.idc-back-terms li{position:relative;padding-left:1.05em;font-size:.72em;font-weight:600;line-height:1.38;color:#2b3d63}
+.idc-back-terms li::before{content:"";position:absolute;left:.15em;top:.5em;width:.34em;height:.34em;border-radius:50%;background:#2563eb}
+.idc-back-right{flex:0 0 11.6em;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:.85em;min-width:0}
+.idc-back-crest{width:4.3em;height:4.3em;flex:0 0 4.3em;margin:0 auto;border-radius:.92em;display:grid;place-items:center;overflow:hidden;border:1px solid #dbe4f5;background:#fff;font-family:var(--font-display);font-weight:800;font-size:1.4em;color:#1d4ed8;line-height:1}
+.idc-back-crest img{width:100%;height:100%;object-fit:contain;padding:.2em;display:block;background:#fff}
+.idc-back-signs{display:flex;flex-direction:column;gap:.5em}
+.idc-sign{text-align:center}
+.idc-sign-space{height:3.15em;display:flex;align-items:flex-end;justify-content:center;margin:0 .3em;padding:0 .2em .18em;border-bottom:.11em solid #8191b3}
+.idc-sign-space img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.idc-sign strong{display:block;font-size:.76em;font-weight:700;color:#16264d;margin-top:.3em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idc-sign small{display:block;font-size:.58em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6d7ea0;margin-top:.12em;line-height:1.2}
+.idc-back-foot{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:.9em;padding:.46em .95em .52em;border-top:1px solid #e2e8f4;background:#eef3ff;font-size:.64em;color:#33456b;line-height:1.4}
+.idc-back-foot > div{min-width:0}
+.idc-back-foot strong{display:block;font-size:1.06em;font-weight:800;color:#122a63}
+.idc-back-foot span{display:block;font-weight:600;overflow-wrap:anywhere}
+.idc-back-foot small{display:block;font-size:.9em;color:#6b7b9c;margin-top:.15em}
+/* APK paper/card overrides for webindex designs */
+.idcard { margin: 0; padding: 0; border: 0; background: #fff; }
+.idcard-sheet { display: flex; flex-direction: column; align-items: center; gap: 13px; padding: 14px 18px 16px; background: #fff; border-radius: 16px; }
+.idcard-sheet-head { text-align: center; line-height: 1.35; }
+.idcard-sheet-head strong { display: block; font-family: var(--font-display); font-size: 14px; font-weight: 800; letter-spacing: -.015em; color: #12203f; }
+.idcard-sheet-head span { display: block; font-size: 10px; color: #68789c; margin-top: 1px; }
+.idcard-slot { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; }
+.idcard-side-label { font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #68789c; }
+.idcard-print-hint { display: flex; align-items: flex-start; gap: 7px; max-width: 520px; margin: 2px 0 0; font-size: 10.4px; line-height: 1.55; color: #45557a; text-align: left; }
+@media (max-width: 760px) { .idcard { zoom: .64; } }
+@media (max-width: 420px) { .idcard { zoom: .55; } }
+@media print {
+  .print-root .idcard { width: 85.6mm !important; height: 54mm !important; font-size: 1.81mm !important; zoom: 1 !important; border-radius: 2.6mm !important; box-shadow: none !important; page-break-inside: avoid; break-inside: avoid; }
+  .print-root .idcard, .print-root .idcard * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .print-root .idcard-slot { margin: 0 0 9mm 0 !important; display: block !important; overflow: visible !important; page-break-inside: avoid; break-inside: avoid; }
+  .print-root .idcard-slot:last-child { margin-bottom: 0 !important; }
+  .print-root .idcard-sheet-head, .print-root .idcard-side-label, .print-root .idcard-print-hint { display: none !important; }
+}
+
+/* ---------- Redesigned Dashboard ---------- */
+.db-screen { padding-bottom: 28px; }
+.db-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 4px 0 18px; }
+.db-hero .eyebrow { margin: 0 0 4px; }
+.db-title { margin: 0 0 6px; font-family: var(--font-display); font-size: 30px; font-weight: 800; line-height: 1.08; letter-spacing: -.04em; color: var(--ink); }
+.db-title em { font-style: normal; color: var(--accent-text); }
+.db-lede { margin: 0; max-width: 420px; font: 600 11px/1.55 var(--font-body); color: var(--muted); }
+.db-hero-mark { width: 42px; height: 42px; flex: none; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text); }
+.db-hero-mark svg { width: 20px; height: 20px; }
+.db-section { margin: 0 0 16px; }
+.db-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 2px 9px; }
+.db-section-head .eyebrow { margin: 0 0 3px; }
+.db-section-title { margin: 0; font: 800 18px/1.2 var(--font-display); letter-spacing: -.025em; color: var(--ink); }
+.db-link-btn { border: 0; background: none; padding: 5px 0; color: var(--accent-text); font: 800 10px/1 var(--font-body); cursor: pointer; }
+.db-card { border-radius: 20px; padding: 15px; }
+.db-finance-grid { display: grid; gap: 10px; }
+.db-fee-card { background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%); overflow: hidden; }
+.db-fee-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.db-label { display: block; margin: 0 0 4px; font: 800 8.5px/1.3 var(--font-body); letter-spacing: .09em; text-transform: uppercase; color: var(--faint); }
+.db-fee-amount { margin: 0; font: 800 31px/1 var(--font-display); letter-spacing: -.045em; color: var(--ink); }
+.db-fee-amount .cur { font-size: .45em; margin-right: 4px; vertical-align: .2em; opacity: .75; }
+.db-fee-amount .unit { font-size: .72em; margin-left: 1px; }
+.db-fee-target { margin: 4px 0 0; font: 600 10px/1.4 var(--font-body); color: var(--muted); }
+.db-fee-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.db-fee-bottom strong { display: block; font: 800 16px/1.2 var(--font-body); color: var(--ink); }
+.db-fee-card .ring { flex: 0 0 74px; }
+.db-fee-card .ring-track { stroke: var(--line); }
+.db-fee-card .ring-fill { stroke: var(--accent); }
+.db-fee-card .ring-label strong { color: var(--ink); }
+.db-fee-card .ring-label span { color: var(--muted); }
+.db-finance-mini { display: flex; flex-direction: column; gap: 10px; }
+.db-mini-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.db-mini-head .db-label { margin-bottom: 2px; }
+.db-mini-title { margin: 0; font: 800 13px/1.2 var(--font-display); letter-spacing: -.015em; color: var(--ink); }
+.db-finance-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.db-mini-stat { padding: 9px 10px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-2); }
+.db-mini-stat .db-label { margin-bottom: 3px; }
+.db-mini-stat strong { display: block; font: 800 14px/1.2 var(--font-body); color: var(--ink); }
+.db-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.db-stat-card { padding: 14px; }
+.db-stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.db-stat-top .icon-tile { width: 32px; height: 32px; border-radius: 11px; }
+.db-stat-top .icon-tile svg { width: 16px; height: 16px; }
+.db-stat-value { margin: 0 0 7px; font: 800 27px/1 var(--font-display); letter-spacing: -.04em; color: var(--ink); }
+.db-stat-value .den { font-size: .6em; color: var(--muted); font-weight: 700; }
+.db-stat-foot { display: flex; align-items: center; gap: 6px; min-width: 0; font: 600 9.5px/1.35 var(--font-body); color: var(--muted); }
+.db-quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.db-quick-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 11px 4px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font: 700 8.5px/1.3 var(--font-body); cursor: pointer; }
+.db-quick-btn .quick-icon { width: 34px; height: 34px; }
+.db-quick-btn:active { transform: scale(.96); }
+.db-chart-card, .db-att-card, .db-activity-card { margin-bottom: 16px; }
+.db-chart-card .card-head, .db-att-card .card-head, .db-activity-card .card-head { margin-bottom: 12px; }
+.db-att-top { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 4px; }
+.db-att-rate { margin: 0; font: 800 32px/1 var(--font-display); letter-spacing: -.045em; color: var(--ink); }
+.db-att-note { margin: 0; font: 600 10px/1.4 var(--font-body); color: var(--muted); }
+.db-chart-card.db-card { padding-bottom: 14px; }
+
 .print-root { display: none; }
 @media print {
   body * { visibility: hidden !important; }
@@ -2187,111 +2460,114 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
       </header>
 
       <!-- Dashboard -->
-      <main class="screen" id="screen">
+      <main class="screen db-screen" id="screen">
 
-        <section class="greeting" aria-labelledby="greetTitle">
-          <p class="eyebrow" id="greetDate">Welcome</p>
-          <h1 id="greetTitle">Welcome, <em id="greetName">there</em></h1>
-          <p class="lede" id="greetLede">Signing in to your school workspace…</p>
+        <section class="db-hero" aria-labelledby="greetTitle">
+          <div>
+            <p class="eyebrow" id="greetDate">Welcome</p>
+            <h1 class="db-title" id="greetTitle">Welcome, <em id="greetName">there</em></h1>
+            <p class="db-lede" id="greetLede">Signing in to your school workspace…</p>
+          </div>
+          <span class="db-hero-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 5l9 5.5"/><path d="M5 10v9h14v-9M9 19v-5h6v5"/></svg>
+          </span>
         </section>
 
-        <!-- Hero: fee collection -->
-        <section class="hero-card fee-hero" aria-labelledby="heroLabel" data-admin-only>
-          <div class="hero-art" aria-hidden="true">
-            <div class="decor decor-aurora"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="dots"></span></div>
-            <div class="decor decor-midnight"><span class="m-orb"></span><span class="m-ring r1"></span><span class="m-ring r2"></span><span class="m-grid"></span></div>
+        <section class="db-section" aria-labelledby="heroLabel" data-admin-only>
+          <div class="db-section-head">
+            <div><p class="eyebrow">Finance</p><h2 class="db-section-title" id="heroLabel">Fee collection</h2></div>
+            <button type="button" class="db-link-btn" data-action="collect-fee">Collect fee</button>
           </div>
+          <div class="db-finance-grid">
+            <article class="db-card db-fee-card">
+              <div class="db-fee-top">
+                <div>
+                  <span class="db-label">Collected this month</span>
+                  <p class="db-fee-amount"><span class="cur">Rs</span><span id="dashCollected">0</span><span class="unit">L</span></p>
+                  <p class="db-fee-target" id="dashTarget">—</p>
+                </div>
+                <div class="ring" id="dashRing" role="img" aria-label="Fee collection progress">
+                  <svg viewBox="0 0 72 72" aria-hidden="true">
+                    <circle class="ring-track" cx="36" cy="36" r="30"/>
+                    <circle class="ring-fill" id="dashRingFill" cx="36" cy="36" r="30"/>
+                  </svg>
+                  <div class="ring-label"><strong id="dashPct">—</strong><span>of target</span></div>
+                </div>
+              </div>
+              <div class="db-fee-bottom">
+                <div><span class="db-label">Still to collect</span><strong id="dashRemaining">—</strong></div>
+                <button type="button" class="btn-primary btn-compact" data-action="collect-fee">Collect fee</button>
+              </div>
+            </article>
 
-          <div class="hero-content">
-            <div class="hero-kicker" id="heroLabel"><i class="live-dot" aria-hidden="true"></i>Fee collection</div>
-            <div class="hero-main">
-              <div class="hero-figure">
-                <p class="hero-amount"><span class="cur">Rs</span><span id="dashCollected">18.64</span><span class="unit">L</span></p>
-                <p class="hero-target" id="dashTarget">of Rs 24.0L monthly target</p>
+            <article class="db-card db-finance-mini" id="dashFinanceCard" aria-label="Finance this month">
+              <div class="db-mini-head">
+                <div><span class="db-label">Finance · <span id="dashFinanceMonth">—</span></span><p class="db-mini-title">This month</p></div>
+                <button type="button" class="text-btn" data-module="accounts">Open</button>
               </div>
-              <div class="ring" id="dashRing" role="img" aria-label="78 percent of the fee target collected">
-                <svg viewBox="0 0 72 72" aria-hidden="true">
-                  <circle class="ring-track" cx="36" cy="36" r="30"/>
-                  <circle class="ring-fill" id="dashRingFill" cx="36" cy="36" r="30"/>
-                </svg>
-                <div class="ring-label"><strong id="dashPct">78%</strong><span>of target</span></div>
+              <div class="db-finance-mini-grid">
+                <div class="db-mini-stat"><span class="db-label">Collected</span><strong id="dashFinCollected">—</strong></div>
+                <div class="db-mini-stat"><span class="db-label">Expenses</span><strong id="dashFinExpenses">—</strong></div>
+                <div class="db-mini-stat"><span class="db-label">Salaries</span><strong id="dashFinSalaries">—</strong></div>
+                <div class="db-mini-stat"><span class="db-label">Net</span><strong id="dashFinNet">—</strong></div>
               </div>
-            </div>
-            <div class="hero-foot">
-              <div>
-                <span class="hero-foot-label">Still to collect</span>
-                <strong class="hero-foot-value" id="dashRemaining">Rs 5.36L</strong>
-              </div>
-              <button type="button" class="btn-hero" data-action="collect-fee">
-                Collect fee
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg>
-              </button>
-            </div>
+            </article>
           </div>
         </section>
 
-        <!-- KPI cards -->
-        <section class="kpi-grid" aria-label="School at a glance">
-          <article class="card kpi-card">
-            <div class="kpi-head">
+        <section class="db-stats-grid" aria-label="School at a glance">
+          <article class="db-card db-stat-card">
+            <div class="db-stat-top">
               <span class="icon-tile tile-accent" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               </span>
               <span class="chip chip-good" id="dashNewChip">+18 new</span>
             </div>
-            <p class="kpi-label">Total students</p>
-            <p class="kpi-value" id="dashTotalStudents">842</p>
-            <div class="kpi-foot">
-              <span class="mini-avatars" id="dashMiniAvatars" aria-hidden="true"></span>
-              <span id="dashClassesText">—</span>
-            </div>
+            <p class="db-label">Total students</p>
+            <p class="db-stat-value" id="dashTotalStudents">0</p>
+            <div class="db-stat-foot"><span class="mini-avatars" id="dashMiniAvatars" aria-hidden="true"></span><span id="dashClassesText">—</span></div>
           </article>
 
-          <article class="card kpi-card" data-admin-only>
-            <div class="kpi-head">
+          <article class="db-card db-stat-card" data-admin-only>
+            <div class="db-stat-top">
               <span class="icon-tile tile-info" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 19v-1.5a4 4 0 0 0-4-4H6.5a4 4 0 0 0-4 4V19"/><circle cx="8.25" cy="7.5" r="3.5"/><path d="m15.5 11.5 2 2 4.2-4.2"/></svg>
               </span>
               <span class="chip chip-good" id="dashStaffChip">—</span>
             </div>
-            <p class="kpi-label">Staff present</p>
-            <p class="kpi-value" id="dashStaffValue">—</p>
-            <div class="kpi-foot"><i class="mini-dot dot-warn" aria-hidden="true"></i><span id="dashStaffFoot">—</span></div>
+            <p class="db-label">Staff present</p>
+            <p class="db-stat-value" id="dashStaffValue">—</p>
+            <div class="db-stat-foot"><i class="mini-dot dot-warn" aria-hidden="true"></i><span id="dashStaffFoot">—</span></div>
           </article>
         </section>
 
-        <!-- Quick actions -->
-        <section class="card quick-card" aria-label="Quick actions">
-          <button type="button" class="quick-action" data-action="collect-fee" data-admin-only>
-            <span class="quick-icon tile-accent" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
-            </span>
+        <section class="db-quick-grid" aria-label="Quick actions">
+          <button type="button" class="db-quick-btn" data-action="collect-fee" data-admin-only>
+            <span class="quick-icon tile-accent" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span>
             <span>Collect fee</span>
           </button>
-          <button type="button" class="quick-action" data-action="add-student" data-admin-only>
-            <span class="quick-icon tile-info" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="8.5" cy="7.5" r="3.5"/><path d="M19 8v6M16 11h6"/></svg>
-            </span>
+          <button type="button" class="db-quick-btn" data-action="add-student" data-admin-only>
+            <span class="quick-icon tile-info" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="8.5" cy="7.5" r="3.5"/><path d="M19 8v6M16 11h6"/></svg></span>
             <span>Add student</span>
           </button>
-          <button type="button" class="quick-action" data-action="mark-attendance">
-            <span class="quick-icon tile-warn" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M8.5 12.5l2.3 2.3 4.7-4.8"/></svg>
-            </span>
+          <button type="button" class="db-quick-btn" data-action="mark-attendance">
+            <span class="quick-icon tile-warn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M8.5 12.5l2.3 2.3 4.7-4.8"/></svg></span>
             <span>Attendance</span>
+          </button>
+          <button type="button" class="db-quick-btn" data-module="reports" data-admin-only>
+            <span class="quick-icon tile-good" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-8"/></svg></span>
+            <span>Reports</span>
           </button>
         </section>
 
-        <!-- Fee collection chart -->
-        <section class="card chart-card fee-card" aria-labelledby="feeTitle" data-admin-only>
+        <section class="card db-card db-chart-card" aria-labelledby="feeTitle" data-admin-only>
           <div class="card-head">
             <div>
-              <h2 class="card-title" id="feeTitle">Fee collection</h2>
+              <h2 class="card-title" id="feeTitle">Fee collection trend</h2>
               <p class="card-sub" id="feeChartSub" aria-live="polite">—</p>
             </div>
             <span class="chip chip-accent" id="feeChartChip">—</span>
           </div>
-
           <div class="fee-chart" role="group" aria-label="Monthly fee collection" id="feeChart">
             <div class="y-axis" id="feeYAxis" aria-hidden="true"></div>
             <div class="plot" id="feePlot">
@@ -2302,24 +2578,9 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
             </div>
           </div>
           <div class="x-axis" id="feeXAxis" aria-hidden="true"></div>
-
         </section>
 
-        <!-- Attendance trend -->
-        <section class="card" id="dashFinanceCard" aria-label="Finance this month" data-admin-only style="margin-bottom:14px;padding:14px">
-          <div class="card-head" style="margin-bottom:8px">
-            <div><h2 class="card-title">Finance · <span id="dashFinanceMonth">—</span></h2><p class="card-sub" id="dashFinanceSub">Collected, expenses and salary this month</p></div>
-            <button type="button" class="btn-secondary btn-compact" data-module="accounts">Open</button>
-          </div>
-          <div class="kpi-grid" style="grid-template-columns:1fr 1fr;gap:8px">
-            <div class="kpi-card" style="padding:10px;border:0;background:var(--surface-2)"><p class="kpi-label">Collected</p><p class="kpi-value" style="font-size:17px" id="dashFinCollected">—</p></div>
-            <div class="kpi-card" style="padding:10px;border:0;background:var(--surface-2)"><p class="kpi-label">Expenses</p><p class="kpi-value" style="font-size:17px" id="dashFinExpenses">—</p></div>
-            <div class="kpi-card" style="padding:10px;border:0;background:var(--surface-2)"><p class="kpi-label">Salaries</p><p class="kpi-value" style="font-size:17px" id="dashFinSalaries">—</p></div>
-            <div class="kpi-card" style="padding:10px;border:0;background:var(--surface-2)"><p class="kpi-label">Net</p><p class="kpi-value" style="font-size:17px" id="dashFinNet">—</p></div>
-          </div>
-        </section>
-
-        <section class="card chart-card att-card" aria-labelledby="attTitle">
+        <section class="card db-card db-att-card" aria-labelledby="attTitle">
           <div class="card-head">
             <div>
               <h2 class="card-title" id="attTitle">Attendance today</h2>
@@ -2327,24 +2588,14 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
             </div>
             <span class="chip chip-good" id="dashAttDelta" hidden></span>
           </div>
-
-          <div class="att-top">
-            <p class="att-big" id="dashAttRate">—</p>
-            <p class="att-note" id="dashAttNote">not marked yet</p>
+          <div class="db-att-top">
+            <p class="db-att-rate" id="dashAttRate">—</p>
+            <p class="db-att-note" id="dashAttNote">not marked yet</p>
           </div>
-
           <div class="att-chart" aria-hidden="true">
             <svg viewBox="0 0 320 108" fill="none">
-              <defs>
-                <linearGradient id="attGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" class="grad-strong"/><stop offset="100%" class="grad-clear"/>
-                </linearGradient>
-              </defs>
-              <g class="att-grid">
-                <line x1="0" y1="20" x2="320" y2="20"/>
-                <line x1="0" y1="54" x2="320" y2="54"/>
-                <line x1="0" y1="88" x2="320" y2="88"/>
-              </g>
+              <defs><linearGradient id="attGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class="grad-strong"/><stop offset="100%" class="grad-clear"/></linearGradient></defs>
+              <g class="att-grid"><line x1="0" y1="20" x2="320" y2="20"/><line x1="0" y1="54" x2="320" y2="54"/><line x1="0" y1="88" x2="320" y2="88"/></g>
               <path id="attArea" class="att-area" fill="url(#attGrad)" d=""/>
               <path id="attLine" class="att-line" d=""/>
               <g id="attDots"></g>
@@ -2352,7 +2603,6 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
             <p class="chart-empty" id="attChartEmpty" hidden>No attendance has been marked yet.</p>
           </div>
           <div class="att-x" id="attXAxis" aria-hidden="true"></div>
-
           <div class="att-stats">
             <div class="att-stat"><span class="legend-dot good" aria-hidden="true"></span><span>Present</span><strong id="dashAttPresent">0</strong></div>
             <div class="att-stat"><span class="legend-dot warn" aria-hidden="true"></span><span>Late</span><strong id="dashAttLate">0</strong></div>
@@ -2361,13 +2611,9 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
           </div>
         </section>
 
-        <!-- Recent activity -->
-        <section class="card activity-card" aria-labelledby="activityTitle" id="activityCard">
+        <section class="card db-card db-activity-card" aria-labelledby="activityTitle" id="activityCard">
           <div class="card-head">
-            <div>
-              <h2 class="card-title" id="activityTitle">Recent activity</h2>
-              <p class="card-sub">Latest across the school</p>
-            </div>
+            <div><h2 class="card-title" id="activityTitle">Recent activity</h2><p class="card-sub">Latest across the school</p></div>
             <button type="button" class="text-btn" id="activityToggle" aria-expanded="false" aria-controls="activityList">View all</button>
           </div>
           <ul class="activity-list" id="activityList"></ul>
@@ -2442,36 +2688,30 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
           </div>
         </section>
 
-        <section class="hero-card fees-summary" aria-labelledby="feesSummaryLabel">
-          <div class="hero-art" aria-hidden="true">
-            <div class="decor decor-aurora"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="dots"></span></div>
-            <div class="decor decor-midnight"><span class="m-orb"></span><span class="m-ring r1"></span><span class="m-ring r2"></span><span class="m-grid"></span></div>
+        <section class="card fees-compact" aria-labelledby="feesSummaryLabel">
+          <div class="fees-summary-head">
+            <div class="hero-kicker" id="feesSummaryLabel"><i class="live-dot" aria-hidden="true"></i>Fee collection overview</div>
+            <div class="month-picker">
+              <select id="feeMonthSelect" class="month-select" aria-label="Fee collection month"></select>
+            </div>
           </div>
-          <div class="hero-content">
-            <div class="fees-summary-head">
-              <div class="hero-kicker" id="feesSummaryLabel"><i class="live-dot" aria-hidden="true"></i>Fee collection overview</div>
-              <div class="month-picker">
-                <select id="feeMonthSelect" class="month-select" aria-label="Fee collection month"></select>
-              </div>
+          <div class="fees-summary-main">
+            <div class="hero-figure">
+              <p class="hero-amount"><span class="cur">Rs</span><span id="feesCollected">0.00</span><span class="unit">L</span></p>
+              <p class="hero-target" id="feesTargetText">—</p>
             </div>
-            <div class="fees-summary-main">
-              <div class="hero-figure">
-                <p class="hero-amount"><span class="cur">Rs</span><span id="feesCollected">0.00</span><span class="unit">L</span></p>
-                <p class="hero-target" id="feesTargetText">—</p>
-              </div>
-              <span class="fees-pct-pill" id="feesPctPill">—</span>
+            <span class="fees-pct-pill" id="feesPctPill">—</span>
+          </div>
+          <div class="fees-progress" id="feesProgress" role="img" aria-label="Fee collection progress"><span id="feesProgressBar" style="width: 0%"></span></div>
+          <div class="fees-summary-stats">
+            <div>
+              <span class="hero-foot-label">Still to collect</span>
+              <strong class="hero-foot-value" id="feesOutstanding">—</strong>
             </div>
-            <div class="fees-progress" id="feesProgress" role="img" aria-label="Fee collection progress"><span id="feesProgressBar" style="width: 0%"></span></div>
-            <div class="fees-summary-stats">
-              <div>
-                <span class="hero-foot-label">Still to collect</span>
-                <strong class="hero-foot-value" id="feesOutstanding">—</strong>
-              </div>
-              <div>
-                <span class="hero-foot-label">Open invoices</span>
-                <strong class="hero-foot-value" id="feesOpen">—</strong>
-                <span class="fees-stat-note" id="feesOpenNote">—</span>
-              </div>
+            <div>
+              <span class="hero-foot-label">Open invoices</span>
+              <strong class="hero-foot-value" id="feesOpen">—</strong>
+              <span class="fees-stat-note" id="feesOpenNote">—</span>
             </div>
           </div>
         </section>
@@ -2550,7 +2790,7 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
           <button type="button" class="seg-btn is-active" data-att-view="daily" aria-pressed="true">Daily</button>
           <button type="button" class="seg-btn" data-att-view="monthly" aria-pressed="false">Monthly</button>
         </div>
-        <div style="margin:10px 0 4px"><button type="button" class="btn-primary btn-compact" id="attDigitalBtn">Digital attendance</button></div>
+        <div style="margin:10px 0 4px"><button type="button" class="btn-secondary btn-compact" id="attDigitalBtn">Digital attendance</button></div>
 
         <div id="attDailyPanel">
         <div class="filter-chips" id="attFilters" role="group" aria-label="Filter register by class"></div>
@@ -2626,11 +2866,6 @@ html[dir="rtl"] .quick-action .quick-icon svg { transform: none; }
           <button type="button" class="more-row" data-module="accounts" data-admin-only>
             <span class="more-icon tile-good" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span>
             <span class="more-copy"><strong>Expenses &amp; accounts</strong><span>Cash, bank, EasyPaisa, JazzCash ledgers and salaries</span></span>
-            <span class="row-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
-          </button>
-          <button type="button" class="more-row" data-module="library" data-admin-only>
-            <span class="more-icon tile-info" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>
-            <span class="more-copy"><strong>Library</strong><span>Books, issue and return</span></span>
             <span class="row-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
           </button>
           <button type="button" class="more-row" data-module="certificates" data-admin-only>
@@ -4592,7 +4827,8 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     });
     return out;
   }
-  function pendingCount() { return cloud.outbox ? cloud.outbox.length : 0; }
+  function validOutboxItem(it) { return !!(it && it.collection && it.docId && V2_ALL.indexOf(it.collection) !== -1); }
+  function pendingCount() { return cloud.outbox ? cloud.outbox.filter(validOutboxItem).length : 0; }
   function formatCloudTime(iso) {
     if (!iso) return 'never';
     const d = new Date(iso);
@@ -4609,7 +4845,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     V2_ALL.forEach((c) => { const src = cache.v2 && cache.v2[c]; fresh[c] = src && typeof src === 'object' ? src : {}; });
     const m = cache.meta || {};
     cloud.v2 = fresh;
-    cloud.outbox = Array.isArray(cache.outbox) ? cache.outbox.filter((it) => it && it.collection && it.docId) : [];
+    cloud.outbox = Array.isArray(cache.outbox) ? cache.outbox.filter(validOutboxItem) : [];
     cloud.meta = {
       pulledAt: m.pulledAt && typeof m.pulledAt === 'object' ? m.pulledAt : {},
       lastFetchAt: m.lastFetchAt || null, lastFetchAtSource: m.lastFetchAtSource || '',
@@ -5322,12 +5558,21 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
   async function flushOutbox(ws) {
     const sdk = fb();
     const allowed = allowedWriteCollections(cloud.profile);
-    const items = cloud.outbox.filter((it) => it && it.collection && it.docId && allowed.includes(it.collection));
-    if (!items.length) return { written: 0 };
+    const items = (cloud.outbox || []).filter((it) => validOutboxItem(it) && allowed.includes(it.collection));
+    if (!items.length) return { written: 0, items: [] };
     if (navigator.onLine === false) throw new Error('offline');
     let written = 0;
-    for (let i = 0; i < items.length; i += 400) {
-      const chunk = items.slice(i, i + 400);
+    const chunks = [];
+    let current = []; let currentBytes = 0;
+    items.forEach((it) => {
+      const size = JSON.stringify(it.record || {}).length;
+      if (current.length && (current.length >= 100 || currentBytes + size > 3500000)) {
+        chunks.push(current); current = []; currentBytes = 0;
+      }
+      current.push(it); currentBytes += size;
+    });
+    if (current.length) chunks.push(current);
+    for (const chunk of chunks) {
       if (typeof sdk.writeBatch === 'function') {
         const batch = sdk.writeBatch(cloud.db);
         chunk.forEach((it) => { batch.set(v2DocRef(sdk, ws, it.collection, it.docId), buildV2WritePayload(it), { merge: true }); });
@@ -5337,7 +5582,7 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       }
       written += chunk.length;
     }
-    return { written };
+    return { written, items };
   }
 
   function clearAutoSync() { if (autoSyncTimer) { clearTimeout(autoSyncTimer); autoSyncTimer = null; } }
@@ -5420,9 +5665,20 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const auto = opts.auto === true;
     if (!cloud.workspace || !cloud.profile) { if (!auto) showToast('Sign in to sync your school workspace.'); return { ok: false }; }
     if (syncBusy) return { ok: false };
+    updateSyncStatusUI();
     if (!pendingCount()) {
       if (!auto) showToast('Everything is already synced. No unsynced changes.');
       return { ok: true, count: 0 };
+    }
+    const allowed = allowedWriteCollections(cloud.profile);
+    const blocked = (cloud.outbox || []).filter((it) => validOutboxItem(it) && allowed.indexOf(it.collection) === -1);
+    if (blocked.length) {
+      const cols = Array.from(new Set(blocked.map((it) => it.collection)));
+      const msg = `Sync blocked: ${blocked.length} pending change${blocked.length === 1 ? '' : 's'} are not allowed for your role (${cols.join(', ')}).`;
+      cloud.meta.lastError = msg;
+      writeWsCache(); updateSyncStatusUI();
+      if (!auto) showToast(msg);
+      return { ok: false, error: new Error(msg) };
     }
     if (navigator.onLine === false) {
       if (!auto) showToast('You are offline. Changes are saved on this device and will sync when you reconnect.');
@@ -5432,12 +5688,11 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     syncBusy = true;
     if (!auto) { setSyncButton('loading'); updateSyncStatusUI(); }
     const ws = cloud.workspace; const profile = cloud.profile;
-    const snapshot = cloud.outbox.slice();
     const task = (async () => {
       const res = await flushOutbox(ws);
       if (cloud.workspace === ws && cloud.profile === profile) {
-        const remove = new Set(snapshot.filter((it) => cloud.outbox.indexOf(it) !== -1));
-        if (remove.size) cloud.outbox = cloud.outbox.filter((it) => !remove.has(it));
+        const written = new Set(res.items || []);
+        if (written.size) cloud.outbox = cloud.outbox.filter((it) => !written.has(it));
         cloud.meta.lastSyncAt = nowISO();
         cloud.meta.lastError = '';
         writeWsCache();
@@ -5452,7 +5707,8 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
       updateSyncStatusUI();
       if (!auto) {
         setSyncButton('done');
-        showToast(`Synced ${res.written} change${res.written === 1 ? '' : 's'} to ${ws.schoolName || ws.schoolId} · ${ws.campusName || ws.campusId}.`);
+        const remaining = pendingCount();
+        showToast(`Synced ${res.written} change${res.written === 1 ? '' : 's'} to ${ws.schoolName || ws.schoolId} · ${ws.campusName || ws.campusId}.${remaining ? ` ${remaining} still pending.` : ''}`);
         setTimeout(() => { if (!syncBusy) setSyncButton('idle'); }, 1400);
       }
       if (pendingCount()) scheduleAutoSync(600);
@@ -6303,25 +6559,94 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const denom = present + late + absent;
     return { rate: denom > 0 ? Math.round(((present + late) / denom) * 1000) / 10 : null, records: latest.size, present, late, absent, leave };
   }
-  function studentCardHTML(s) {
-    const school = (rawData.settings && (rawData.settings.nameEn || rawData.settings.name)) || (cloud.workspace && cloud.workspace.schoolName) || 'MySchool';
+  function studentCardFrontHTML(s) {
+    const settings = rawData.settings || {};
+    const school = settings.nameEn || settings.name || (cloud.workspace && cloud.workspace.schoolName) || 'MySchool';
+    const schoolUr = settings.nameUr || '';
+    const campus = settings.campusName || (cloud.workspace && cloud.workspace.campusName) || '';
+    const logoUrl = safeStudentAssetUrl(settings.logoDataUrl);
+    const logo = logoUrl ? `<img src="${esc(logoUrl)}" alt="">` : `<span>${esc(initialsOf(school))}</span>`;
     const qr = s.qr || s.id;
     let qrHtml = '';
     try { qrHtml = window.MySchoolQR && typeof window.MySchoolQR.qrSvg === 'function' ? window.MySchoolQR.qrSvg(qr, { margin: 1, ecc: 'M' }) : ''; } catch (err) { qrHtml = ''; }
-    return `<div class="idcard">
-      <div class="idcard-head"><span class="idcard-mark">${esc(initialsOf(school))}</span><div><strong>${esc(school)}</strong><span>Student Identity Card</span></div></div>
-      <div class="idcard-body">
-        <span class="idcard-photo">${studentAvatarInner(s)}</span>
-        <div class="idcard-info">
-          <strong>${esc(studentName(s))}</strong>
-          <span>${esc(classLabel(s))}${s.roll ? ` · Roll ${esc(s.roll)}` : ''}</span>
-          <span>${esc(s.admissionNo || '')}</span>
-          <span>Guardian: ${esc(studentGuardianName(s) || '—')}</span>
-          <span>${esc(s.phone || '')}</span>
+    const guardian = studentGuardianName(s) || '—';
+    const footerLeft = [campus, settings.phone1].filter((x) => String(x || '').trim()).join(' · ');
+    const photo = `<span class="idc-photo avatar--${toNum(s.avatar) || 1}">${studentAvatarInner(s)}</span>`;
+    return `<article class="idcard idcard--front" aria-label="Student card front" data-no-i18n>
+      <header class="idc-head">
+        <span class="idc-logo">${logo}</span>
+        <div class="idc-title"><strong>${esc(school)}</strong>${schoolUr ? `<span class="idc-urdu" lang="ur" dir="rtl">${esc(schoolUr)}</span>` : ''}<small>Student Identity Card${campus ? ' · ' + esc(campus) : ''}</small></div>
+        <span class="idc-expiry"><em>Expiry date</em><b>${esc(s.cardExpiry ? formatDate(s.cardExpiry) : '—')}</b></span>
+      </header>
+      <div class="idc-body">
+        <div class="idc-info-top">
+          <span class="idc-caption">Student</span>
+          <h3 class="idc-name">${esc(studentName(s))}</h3>
+          <div class="idc-chips"><span>${esc(classLabel(s))}</span><span>Adm ${esc(s.admissionNo || s.idNo || '—')}</span></div>
         </div>
-        <span class="idcard-qr">${qrHtml}</span>
+        <div class="idc-main">
+          <div class="idc-photo-col">${photo}<span class="idc-roll">Roll ${esc(s.roll || '—')}</span></div>
+          <div class="idc-details">
+            <dl class="idc-grid">
+              <div><dt>Date of birth</dt><dd>${esc(s.dob ? formatDate(s.dob) : '—')}</dd></div>
+              <div><dt>Admission date</dt><dd>${esc(s.admission ? formatDate(s.admission) : '—')}</dd></div>
+              <div><dt>Guardian</dt><dd>${esc(guardian)}</dd></div>
+              <div><dt>Contact</dt><dd>${esc(s.phone || '—')}</dd></div>
+              <div class="idc-grid-wide"><dt>Address</dt><dd>${esc(s.address || '—')}</dd></div>
+            </dl>
+          </div>
+          <div class="idc-qr">${qrHtml}<small>Scan to verify</small></div>
+        </div>
       </div>
-      <div class="idcard-foot">QR token ${esc(qr)} · ${s.cardExpiry ? `Valid until ${esc(formatDate(s.cardExpiry))}` : 'No expiry set'}</div>
+      <footer class="idc-foot"><span>${esc(footerLeft || school)}</span><span>If found, please return to the school office</span></footer>
+    </article>`;
+  }
+  function studentCardBackHTML(s) {
+    const settings = rawData.settings || {};
+    const school = settings.nameEn || settings.name || (cloud.workspace && cloud.workspace.schoolName) || 'MySchool';
+    const schoolUr = settings.nameUr || '';
+    const logoUrl = safeStudentAssetUrl(settings.logoDataUrl);
+    const principalSign = safeStudentAssetUrl(settings.principalSignDataUrl);
+    const directorSign = safeStudentAssetUrl(settings.directorSignDataUrl);
+    const fees = [];
+    const row = (label, value, wide) => `<div class="idc-back-row${wide ? ' idc-back-row--wide' : ''}"><span>${esc(label)}</span><strong>${esc(value || '—')}</strong></div>`;
+    const signBlock = (signUrl, name, role) => `<div class="idc-sign"><div class="idc-sign-space">${signUrl ? `<img src="${esc(signUrl)}" alt="${esc(role)} signature">` : ''}</div><strong>${esc(name || role)}</strong><small>${esc(role)}</small></div>`;
+    const phones = [settings.phone1, settings.phone2].filter((x) => String(x || '').trim()).join(' · ');
+    const guardian = studentGuardianName(s) || '—';
+    return `<article class="idcard idcard--back" aria-label="Student card back" data-no-i18n>
+      <header class="idc-back-head">
+        <div class="idc-back-title"><strong>${esc(school)}</strong>${schoolUr ? `<span class="idc-back-urdu" lang="ur" dir="rtl">${esc(schoolUr)}</span>` : ''}</div>
+        <span class="idc-back-tag"><em>Student Card</em><b>Expires ${esc(s.cardExpiry ? formatDate(s.cardExpiry) : '—')}</b></span>
+      </header>
+      <div class="idc-back-body">
+        <div class="idc-back-left">
+          ${row('Student', studentName(s))}
+          ${row('Class & roll', `${classLabel(s)} · Roll ${s.roll || '—'}`)}
+          ${row('Guardian', guardian)}
+          ${row('Guardian contact', s.phone || '')}
+          ${row('Date of birth', s.dob ? formatDate(s.dob) : '')}
+          ${row('Admission date', s.admission ? formatDate(s.admission) : '')}
+          ${row('Address', s.address || '', true)}
+          <div class="idc-back-expiry"><span>Card expiry date</span><strong>${esc(s.cardExpiry ? formatDate(s.cardExpiry) : '—')}</strong></div>
+          <div class="idc-back-terms"><span>Card rules</span><ul><li>Carry this card at school and at all school events.</li><li>Not transferable — show it whenever school staff ask.</li><li>If found, return it to the school office listed below.</li></ul></div>
+        </div>
+        <div class="idc-back-right">
+          <span class="idc-back-crest" aria-hidden="true">${logoUrl ? `<img src="${esc(logoUrl)}" alt="">` : esc(initialsOf(school))}</span>
+          <div class="idc-back-signs">${signBlock(principalSign, settings.principalName, 'Principal')}${signBlock(directorSign, settings.directorName, 'Director')}</div>
+        </div>
+      </div>
+      <footer class="idc-back-foot">
+        <div><strong>${esc(settings.campusName || school)}</strong><span>${esc(settings.address || '')}</span></div>
+        <div class="idc-back-contact"><span>${esc(phones)}</span><small>Lost cards: return to the school office · Not transferable</small></div>
+      </footer>
+    </article>`;
+  }
+  function studentCardHTML(s) {
+    return `<div class="idcard-sheet" id="print-student-card">
+      <div class="idcard-sheet-head"><strong>${esc(studentName(s))}</strong><span>Student identity card · front &amp; back · print at 100% on A4</span></div>
+      <div class="idcard-slot"><span class="idcard-side-label">Front</span>${studentCardFrontHTML(s)}</div>
+      <div class="idcard-slot"><span class="idcard-side-label">Back</span>${studentCardBackHTML(s)}</div>
+      <p class="idcard-print-hint"><span>Card size 85.6 × 54 mm (CR80). In the print dialog choose A4, scale 100% and enable “Background graphics”. Cut along the card edges, then place the front and back together in a card pouch.</span></p>
     </div>`;
   }
   function openStudentCard(id) {
@@ -8844,34 +9169,90 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     openCertificatesSheet();
     showToast('Certificate issued.');
   }
+  function certificateBodyMarkup(cert, s) {
+    const settings = rawData.settings || {};
+    const female = String(s.gender || '').toLowerCase() === 'female';
+    const child = female ? 'daughter' : 'son';
+    const poss = female ? 'Her' : 'His';
+    const name = `<strong>${esc(studentName(s))}</strong>`;
+    const guardian = `<strong>${esc(studentGuardianName(s) || 'Guardian')}</strong>`;
+    const school = `<strong>${esc(settings.nameEn || settings.name || 'MySchool')}${settings.campusName ? ', ' + esc(settings.campusName) : ''}</strong>`;
+    const label = `<strong>${esc(classLabel(s))}</strong>`;
+    const issued = `<strong>${esc(formatDate(cert.issuedOn))}</strong>`;
+    const adm = `<strong>${esc(s.admission ? formatDate(s.admission) : '—')}</strong>`;
+    const p = [];
+    if (cert.type === 'bonafide') {
+      p.push(`This is to certify that ${name}, ${child} of ${guardian}, is a bonafide student of ${school} and is currently studying in ${label} (Roll No. ${esc(s.roll || '—')}, Admission No. ${esc(s.admissionNo || s.idNo || '—')}).`);
+      p.push(`As per the school records, the student’s date of birth is <strong>${esc(s.dob ? formatDate(s.dob) : '—')}</strong> and admission was granted on ${adm}.`);
+      p.push(`This certificate is issued on ${issued}${cert.purpose ? ' for <strong>' + esc(cert.purpose) + '</strong>' : ' on the request of the guardian for official purposes'}.`);
+    } else if (cert.type === 'character') {
+      p.push(`This is to certify that ${name}, ${child} of ${guardian}, was a student of ${school} from ${adm} to ${issued} and studied in ${label}.`);
+      p.push(`During the period of study, the student maintained good conduct, discipline and regular attendance. ${poss} behaviour towards teachers and fellow students remained cooperative and respectful.`);
+      p.push(`This certificate is issued on ${issued}${cert.purpose ? ' for <strong>' + esc(cert.purpose) + '</strong>' : ' on the request of the guardian'}.`);
+    } else if (cert.type === 'leaving') {
+      p.push(`This is to certify that ${name}, ${child} of ${guardian}, was a student of ${school} from ${adm} and has left the school on ${issued}.`);
+      p.push(`At the time of leaving, the student was studying in ${label} (Roll No. ${esc(s.roll || '—')}, Admission No. ${esc(s.admissionNo || s.idNo || '—')}). During the period of study, the student maintained good conduct and discipline.`);
+      p.push(cert.purpose ? `Reason for leaving: <strong>${esc(cert.purpose)}</strong>.` : 'This certificate is issued on the request of the guardian.');
+    } else {
+      p.push(`This certificate is awarded to ${name}, ${child} of ${guardian}, of ${label} in recognition of <strong>${esc(cert.purpose || 'an outstanding achievement')}</strong>.`);
+      p.push(`The achievement was recorded on ${issued} and is entered in the school records.`);
+    }
+    let html = p.map((text) => `<p>${text}</p>`).join('');
+    if (cert.remarks) html += `<p class="cert-remarks">Remarks: <strong>${esc(cert.remarks)}</strong></p>`;
+    return html;
+  }
+  function certificatePaperHTML(cert, s) {
+    const settings = rawData.settings || {};
+    const meta = {
+      bonafide: { title: 'Bonafide Certificate', blurb: 'Certificate of bonafide student', label: 'Bonafide certificate' },
+      character: { title: 'Character Certificate', blurb: 'Certificate of conduct and character', label: 'Character certificate' },
+      leaving: { title: 'School Leaving Certificate', blurb: 'Certificate of school leaving', label: 'School leaving certificate' },
+      achievement: { title: 'Certificate of Achievement', blurb: 'Awarded in recognition of achievement', label: 'Achievement certificate' }
+    }[cert.type] || { title: 'Certificate', blurb: 'Certificate issued by the school', label: 'Certificate' };
+    const school = settings.nameEn || settings.name || (cloud.workspace && cloud.workspace.schoolName) || 'MySchool';
+    const schoolUr = settings.nameUr || '';
+    const campus = settings.campusName || (cloud.workspace && cloud.workspace.campusName) || '';
+    const logoUrl = safeStudentAssetUrl(settings.logoDataUrl);
+    const signUrl = safeStudentAssetUrl(settings.principalSignDataUrl);
+    const logo = logoUrl ? `<span class="report-logo"><img src="${esc(logoUrl)}" alt=""></span>` : `<span class="report-logo" aria-hidden="true">${esc(initialsOf(school))}</span>`;
+    const seal = logoUrl ? `<img src="${esc(logoUrl)}" alt="">` : `<span>${esc(initialsOf(school))}</span>`;
+    return `<div class="report-paper cert-paper" id="print-certificate">
+      <div class="cert-frame">
+        <div class="cert-top">
+          <div class="report-school">${logo}<div><h2>${esc(school)}</h2>${schoolUr ? `<p class="report-urdu" lang="ur" dir="rtl">${esc(schoolUr)}</p>` : ''}<span class="report-campus">${esc(campus)}</span></div></div>
+          <div class="cert-meta"><span>Certificate no.</span><strong>${esc(cert.certNo || '')}</strong><small>Issued ${esc(formatDate(cert.issuedOn))}</small></div>
+        </div>
+        <div class="cert-ornament" aria-hidden="true"><span></span><em>★</em><span></span></div>
+        <div class="cert-heading"><span>${esc(meta.blurb)}</span><h1 id="certificate-heading">${esc(meta.title)}</h1></div>
+        <div class="cert-body">${certificateBodyMarkup(cert, s)}</div>
+        <div class="cert-detail-grid">
+          <div><span>Class &amp; section</span><strong>${esc(classLabel(s))}</strong></div>
+          <div><span>Roll number</span><strong>${esc(s.roll || '—')}</strong></div>
+          <div><span>Admission no.</span><strong>${esc(s.admissionNo || s.idNo || '—')}</strong></div>
+          <div><span>Date of birth</span><strong>${esc(s.dob ? formatDate(s.dob) : '—')}</strong></div>
+        </div>
+        <div class="cert-sign-row">
+          <div><span class="sig-line"></span><small>Class teacher</small></div>
+          <div class="cert-seal"><span class="cert-seal-ring">${seal}</span><small>School seal</small></div>
+          <div>${signUrl ? `<span style="display:block;height:34px"><img src="${esc(signUrl)}" alt="Principal signature" style="max-height:34px;max-width:140px;object-fit:contain"></span>` : ''}<span class="sig-line"></span><small>Principal / Authorized signatory</small></div>
+        </div>
+        <div class="report-foot"><span>Certificate no. ${esc(cert.certNo || '')} · ${esc(meta.label)} · Issued ${esc(formatDate(cert.issuedOn))}${cert.isDemo ? ' · Includes demo records for preview' : ''}</span><span>Session ${esc(SESSION_NAME)}</span></div>
+      </div>
+    </div>`;
+  }
   function openCertificateView(id) {
     const cert = (rawData.certificates || []).find((c) => c && c.id === id); if (!cert) return;
     const s = getStudent(cert.studentId); if (!s) { showToast('Student not found.'); return; }
-    const school = (rawData.settings && (rawData.settings.nameEn || rawData.settings.name)) || 'MySchool';
-    const signature = safeStudentAssetUrl(rawData.settings && rawData.settings.principalSignDataUrl);
-    const html = `<div class="cert-paper" style="padding:18px;border:2px solid #2463eb;border-radius:8px;background:#fff;color:#111;text-align:center;font-family:Georgia,serif">
-      <div style="font:700 10px/1.4 Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#2463eb">${esc(school)}</div>
-      <h2 style="font-size:18px;margin:10px 0 4px">${esc(certTypeLabel(cert.type))}</h2>
-      <p style="font:600 9px/1.4 Arial,sans-serif;color:#666;margin:0 0 16px">Certificate No. ${esc(cert.certNo || '')}</p>
-      <p style="font-size:12px;line-height:1.9;text-align:left">This is to certify that <strong>${esc(studentName(s))}</strong>, son/daughter of <strong>${esc(studentGuardianName(s) || '—')}</strong>, is a bona fide student of this school in <strong>${esc(classLabel(s))}</strong>.</p>
-      ${cert.purpose ? `<p style="font-size:12px;line-height:1.9;text-align:left">Purpose: <strong>${esc(cert.purpose)}</strong></p>` : ''}
-      ${cert.remarks ? `<p style="font-size:12px;line-height:1.9;text-align:left">${esc(cert.remarks)}</p>` : ''}
-      <p style="font:600 9px/1.4 Arial,sans-serif;color:#666;margin-top:26px;text-align:left">Issued on ${esc(formatDate(cert.issuedOn))} · ${esc(SESSION_NAME)}</p>
-      ${signature ? `<p style="margin:24px 0 0;text-align:right"><img src="${esc(signature)}" alt="" style="height:34px;max-width:130px;object-fit:contain"></p>` : ''}
-      <p style="font:600 9px/1.4 Arial,sans-serif;color:#666;margin-top:6px;text-align:right">Principal signature</p>
-    </div>`;
     openSheet('certificateView', `
       <div class="sheet-head"><div><p class="sheet-kicker">Certificate</p><h2 class="sheet-title" id="sheetTitle">${esc(certTypeLabel(cert.type))}</h2></div><button type="button" class="sheet-close" data-sheet-close aria-label="Close certificate">${ICONS.x}</button></div>
-      ${html}
+      ${certificatePaperHTML(cert, s)}
       <div class="receipt-actions"><button type="button" class="btn-primary" data-print-cert="${esc(cert.id)}">Print certificate</button><button type="button" class="btn-secondary" data-sheet-close>Done</button></div>`);
   }
   function printCertificate(id) {
     const cert = (rawData.certificates || []).find((c) => c && c.id === id); if (!cert) return;
     const s = getStudent(cert.studentId); if (!s) return;
-    const school = (rawData.settings && (rawData.settings.nameEn || rawData.settings.name)) || 'MySchool';
-    const signature = safeStudentAssetUrl(rawData.settings && rawData.settings.principalSignDataUrl);
     let root = document.getElementById('printRoot'); if (!root) { root = document.createElement('div'); root.id = 'printRoot'; root.className = 'print-root'; document.body.appendChild(root); }
-    root.innerHTML = `<div style="font-family:Georgia,serif;max-width:720px;margin:0 auto;padding:26px;border:2px solid #2463eb;text-align:center;color:#111"><div style="font:700 11px/1.4 Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#2463eb">${esc(school)}</div><h1 style="font-size:22px;margin:14px 0 4px">${esc(certTypeLabel(cert.type))}</h1><p style="font:600 10px/1.4 Arial,sans-serif;color:#666">Certificate No. ${esc(cert.certNo || '')}</p><p style="font-size:14px;line-height:2;text-align:left;margin-top:28px">This is to certify that <strong>${esc(studentName(s))}</strong>, son/daughter of <strong>${esc(studentGuardianName(s) || '—')}</strong>, is a bona fide student of this school in <strong>${esc(classLabel(s))}</strong>.</p>${cert.purpose ? `<p style="font-size:14px;line-height:2;text-align:left">Purpose: <strong>${esc(cert.purpose)}</strong></p>` : ''}${cert.remarks ? `<p style="font-size:14px;line-height:2;text-align:left">${esc(cert.remarks)}</p>` : ''}<p style="font:600 10px/1.4 Arial,sans-serif;color:#666;margin-top:30px;text-align:left">Issued on ${esc(formatDate(cert.issuedOn))} · ${esc(SESSION_NAME)}</p>${signature ? `<p style="margin:30px 0 0;text-align:right"><img src="${esc(signature)}" alt="" style="height:38px;max-width:140px;object-fit:contain"></p>` : ''}<p style="font:600 10px/1.4 Arial,sans-serif;color:#666;margin-top:6px;text-align:right">Principal signature</p></div>`;
+    root.innerHTML = certificatePaperHTML(cert, s);
     if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') window.AndroidBridge.printPage(); else window.print();
   }
   function deleteCertificate(id) {
@@ -8922,32 +9303,120 @@ var MySchoolQR=(()=>{var S=Object.defineProperty;var q=Object.getOwnPropertyDesc
     const rows = data.list.map((x) => [studentName(x.student), classLabel(x.student), x.present, x.late, x.absent, x.leave, x.rate === null ? '' : x.rate]);
     if (downloadCsvFile(`attendance-month-${month}.csv`, ['Student', 'Class', 'Present', 'Late', 'Absent', 'Leave', 'Attendance %'], rows)) showToast(`Attendance report for ${monthLabel(month)} exported.`);
   }
+  function reportPaperHTML(options) {
+    const settings = rawData.settings || {};
+    const school = settings.nameEn || settings.name || (cloud.workspace && cloud.workspace.schoolName) || 'MySchool';
+    const schoolUr = settings.nameUr || '';
+    const campus = settings.campusName || (cloud.workspace && cloud.workspace.campusName) || '';
+    const logoUrl = safeStudentAssetUrl(settings.logoDataUrl);
+    const logo = logoUrl ? `<span class="report-logo"><img src="${esc(logoUrl)}" alt=""></span>` : `<span class="report-logo" aria-hidden="true">${esc(initialsOf(school))}</span>`;
+    const stats = (options.stats || []).map((st) => `<div><span>${esc(st.label)}</span><strong>${esc(st.value)}</strong></div>`).join('');
+    const columns = options.columns || [];
+    const align = options.align || [];
+    const headRow = `<tr>${columns.map((c, i) => `<th scope="col"${align[i] === 'right' ? ' class="num"' : ''}>${esc(c)}</th>`).join('')}</tr>`;
+    const bodyRows = (options.rows || []).map((row) => `<tr>${row.map((cell, i) => `<td${align[i] === 'right' ? ' class="num"' : ''}>${esc(String(cell == null ? '' : cell))}</td>`).join('')}</tr>`).join('');
+    const notes = (options.notes || []).map((n) => `<p class="report-note">${esc(n)}</p>`).join('');
+    const footLeft = `Generated ${esc(formatDate(todayISO()))} from ${esc(school)}`.replace(/^Generated/, 'Generated');
+    return `<div class="report-paper rp-paper" id="print-general-report">
+      <div class="report-head">
+        <div class="report-school">${logo}<div><h2>${esc(school)}</h2>${schoolUr ? `<p class="report-urdu" lang="ur" dir="rtl">${esc(schoolUr)}</p>` : ''}<span class="report-campus">${esc(campus)}</span></div></div>
+        <div class="report-title"><span>School Report</span><strong id="report-sheet-title">${esc(options.title || 'Report')}</strong><small>${esc(options.scope || '')} · Session ${esc(SESSION_NAME)}</small></div>
+      </div>
+      <div class="report-rule"></div>
+      <div class="report-summary rp-print-summary">${stats}</div>
+      <div class="rp-paper-scroll"><table class="report-table rp-paper-table" aria-label="${esc(options.title || 'Report')}"><thead>${headRow}</thead><tbody>${bodyRows}</tbody></table></div>
+      <div class="rp-paper-notes">${notes}</div>
+      <div class="report-sign-row"><div><span class="sig-line"></span><small>Prepared by · School office</small></div><div><span class="sig-line"></span><small>Principal / Authorized signatory · ${esc(school)}</small></div></div>
+      <div class="report-foot"><span>${esc(footLeft)}.</span><span>Session ${esc(SESSION_NAME)}</span></div>
+    </div>`;
+  }
   function printReportSummary() {
-    const st = getFeeStats(currentMonthKey()); const att = getTodayAttendanceStats();
+    const month = currentMonthKey();
+    const st = getFeeStats(month); const att = getTodayAttendanceStats();
     const activeLoans = (rawData.libraryLoans || []).filter((l) => l && !l.returnedOn).length;
-    const school = (rawData.settings && (rawData.settings.nameEn || rawData.settings.name)) || 'MySchool';
+    const staffList = rawStaffList();
+    const data = reportPaperHTML({
+      title: 'School Overview', scope: `Summary · ${monthLabel(month)}`,
+      stats: [
+        { label: 'Students', value: String(students.length) },
+        { label: 'Staff', value: String(staffList.length) },
+        { label: 'Fees collected', value: formatRs(st.collected) },
+        { label: 'Unpaid fees', value: formatRs(st.outstanding) },
+        { label: 'Attendance today', value: att.rate === null ? '—' : att.rate.toFixed(1) + '%' },
+        { label: 'Library loans', value: String(activeLoans) }
+      ],
+      columns: ['Area', 'Summary', 'Details'],
+      align: ['left', 'left', 'left'],
+      rows: [
+        ['Students', `${students.length} on roll`, `${CLASSES.length} class${CLASSES.length === 1 ? '' : 'es'} · ${rawData.classes ? rawData.classes.length : 0} classes in settings`],
+        ['Staff', `${staffList.length} staff record${staffList.length === 1 ? '' : 's'}`, staffList.filter((x) => x.isTeacher === true).length + ' teachers'],
+        ['Fee collection — ' + monthLabel(month), formatRs(st.collected) + ' collected', formatRs(st.billed) + ' billed · ' + formatRs(st.outstanding) + ' unpaid · ' + (st.counts.paid + st.counts.partial) + ' paid/partial'],
+        ['Attendance today', att.rate === null ? 'Not marked' : att.rate.toFixed(1) + '%', `${att.present} present · ${att.late} late · ${att.absent} absent · ${att.leave} leave`],
+        ['Library', activeLoans + ' active loan' + (activeLoans === 1 ? '' : 's'), (rawData.libraryBooks || []).length + ' titles in catalogue'],
+        ['Certificates', (rawData.certificates || []).length + ' issued', 'All saved certificates']
+      ],
+      notes: [
+        'Figures use the records currently saved in the school workspace for Session ' + SESSION_NAME + '.',
+        'Attendance follows ' + formatLongDate(todayISO()) + '. Fees, library and certificates cover the saved records.',
+        'Attendance % = (Present + Late) ÷ (Present + Absent + Late). Approved leave is not counted as absent.'
+      ]
+    });
     let root = document.getElementById('printRoot'); if (!root) { root = document.createElement('div'); root.id = 'printRoot'; root.className = 'print-root'; document.body.appendChild(root); }
-    root.innerHTML = `<div style="font-family:Arial,sans-serif;max-width:720px;margin:0 auto;color:#111"><h1 style="font-size:20px;margin:0 0 2px">${esc(school)}</h1><p style="margin:0 0 18px;color:#555;font-size:12px">School summary · ${esc(formatLongDate(todayISO()))} · ${esc(SESSION_NAME)}</p><table style="width:100%;border-collapse:collapse;font-size:13px">${[['Students', students.length], ['Staff', rawStaffList().length], ['Collected this month', formatRs(st.collected)], ['Unpaid fees', formatRs(st.outstanding)], ['Attendance today', att.rate === null ? 'Not marked' : att.rate.toFixed(1) + '%'], ['Library active loans', activeLoans]].map(([k, v]) => `<tr><td style="padding:7px 0;border-bottom:1px solid #ddd;color:#555">${esc(k)}</td><td style="text-align:right;font-weight:700">${esc(String(v))}</td></tr>`).join('')}</table></div>`;
+    root.innerHTML = data;
     if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') window.AndroidBridge.printPage(); else window.print();
   }
   function printFeesReport() {
     const month = currentMonthKey(); const st = getFeeStats(month);
     const list = invoicesForMonth(month).slice().sort((a, b) => String(a.invoiceNo).localeCompare(String(b.invoiceNo)));
     if (!list.length) { showToast(`No invoices for ${monthLabel(month)} to print.`); return; }
-    const school = (rawData.settings && (rawData.settings.nameEn || rawData.settings.name)) || 'MySchool';
+    const data = reportPaperHTML({
+      title: 'Fee Collection', scope: monthLabel(month),
+      stats: [
+        { label: 'Billed', value: formatRs(st.billed) },
+        { label: 'Collected', value: formatRs(st.collected) },
+        { label: 'Outstanding', value: formatRs(st.outstanding) },
+        { label: 'Open invoices', value: String((st.counts.unpaid || 0) + (st.counts.partial || 0)) }
+      ],
+      columns: ['Invoice', 'Student', 'Class', 'Total', 'Paid', 'Balance', 'Status'],
+      align: ['left', 'left', 'left', 'right', 'right', 'right', 'left'],
+      rows: list.map((inv) => { const s = invoiceStudent(inv); const meta = INVOICE_STATUS_META[invoiceStatus(inv)] || { label: invoiceStatus(inv) }; return [inv.invoiceNo, studentName(s), invoiceClassLabel(inv, s), formatRs(inv.total), formatRs(invoicePaid(inv)), formatRs(invoiceBalance(inv)), meta.label]; }),
+      notes: [
+        'Collected amounts include active payments only; voided or undone receipts are excluded.',
+        'Balance = invoice total minus active payments. Figures are for ' + monthLabel(month) + ' · Session ' + SESSION_NAME + '.'
+      ]
+    });
     let root = document.getElementById('printRoot'); if (!root) { root = document.createElement('div'); root.id = 'printRoot'; root.className = 'print-root'; document.body.appendChild(root); }
-    root.innerHTML = `<div style="font-family:Arial,sans-serif;max-width:760px;margin:0 auto;color:#111"><h1 style="font-size:20px;margin:0 0 2px">${esc(school)}</h1><p style="margin:0 0 14px;color:#555;font-size:12px">Fee ledger · ${esc(monthLabel(month))} · ${esc(SESSION_NAME)}</p><p style="font-size:12px;margin:0 0 12px">Billed <strong>${esc(formatRs(st.billed))}</strong> · Collected <strong>${esc(formatRs(st.collected))}</strong> · Outstanding <strong>${esc(formatRs(st.outstanding))}</strong></p><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${['Invoice', 'Student', 'Class', 'Total', 'Paid', 'Balance', 'Status'].map((h) => `<th style="text-align:left;border-bottom:1px solid #222;padding:4px 2px">${h}</th>`).join('')}</tr></thead><tbody>${list.map((inv) => { const s = invoiceStudent(inv); const meta = INVOICE_STATUS_META[invoiceStatus(inv)] || { label: invoiceStatus(inv) }; return `<tr>${[inv.invoiceNo, studentName(s), invoiceClassLabel(inv, s), formatRs(inv.total), formatRs(invoicePaid(inv)), formatRs(invoiceBalance(inv)), meta.label].map((c) => `<td style="padding:4px 2px;border-bottom:1px solid #ddd">${esc(c)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+    root.innerHTML = data;
     if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') window.AndroidBridge.printPage(); else window.print();
   }
   function printAttendanceReport() {
     const month = currentMonthKey(); const data = monthlyAttendanceData(month, 'all');
     if (!data.hasAny) { showToast(`No attendance records for ${monthLabel(month)} to print.`); return; }
-    const school = (rawData.settings && (rawData.settings.nameEn || rawData.settings.name)) || 'MySchool';
+    const totals = data.list.reduce((acc, x) => { acc.present += x.present; acc.late += x.late; acc.absent += x.absent; acc.leave += x.leave; return acc; }, { present: 0, late: 0, absent: 0, leave: 0 });
+    const denom = totals.present + totals.late + totals.absent;
+    const rate = denom > 0 ? Math.round(((totals.present + totals.late) / denom) * 1000) / 10 : null;
+    const paper = reportPaperHTML({
+      title: 'Monthly Attendance Register', scope: monthLabel(month),
+      stats: [
+        { label: 'Present', value: String(totals.present) },
+        { label: 'Late', value: String(totals.late) },
+        { label: 'Absent', value: String(totals.absent) },
+        { label: 'Leave', value: String(totals.leave) },
+        { label: 'Attendance %', value: rate === null ? '—' : rate.toFixed(1) + '%' },
+        { label: 'Students', value: String(data.list.length) }
+      ],
+      columns: ['Student', 'Class', 'Present', 'Late', 'Absent', 'Leave', 'Rate'],
+      align: ['left', 'left', 'right', 'right', 'right', 'right', 'right'],
+      rows: data.list.map((x) => [studentName(x.student), classLabel(x.student), x.present, x.late, x.absent, x.leave, x.rate === null ? '—' : x.rate.toFixed(1) + '%']),
+      notes: [
+        'Attendance % = (Present + Late) ÷ (Present + Absent + Late). Approved leave is shown separately and is not counted as absent.',
+        'Report covers all attendance records saved for ' + monthLabel(month) + ' · Session ' + SESSION_NAME + '.'
+      ]
+    });
     let root = document.getElementById('printRoot'); if (!root) { root = document.createElement('div'); root.id = 'printRoot'; root.className = 'print-root'; document.body.appendChild(root); }
-    root.innerHTML = `<div style="font-family:Arial,sans-serif;max-width:760px;margin:0 auto;color:#111"><h1 style="font-size:20px;margin:0 0 2px">${esc(school)}</h1><p style="margin:0 0 14px;color:#555;font-size:12px">Monthly attendance register · ${esc(monthLabel(month))} · ${esc(SESSION_NAME)}</p><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;border-bottom:1px solid #222;padding:5px 2px">Student</th><th style="text-align:left;border-bottom:1px solid #222">Class</th><th style="border-bottom:1px solid #222">Present</th><th style="border-bottom:1px solid #222">Late</th><th style="border-bottom:1px solid #222">Absent</th><th style="border-bottom:1px solid #222">Leave</th><th style="border-bottom:1px solid #222">Rate</th></tr></thead><tbody>${data.list.map((x) => `<tr><td style="padding:4px 2px;border-bottom:1px solid #ddd">${esc(studentName(x.student))}</td><td style="border-bottom:1px solid #ddd">${esc(classLabel(x.student))}</td><td style="text-align:center;border-bottom:1px solid #ddd">${x.present}</td><td style="text-align:center;border-bottom:1px solid #ddd">${x.late}</td><td style="text-align:center;border-bottom:1px solid #ddd">${x.absent}</td><td style="text-align:center;border-bottom:1px solid #ddd">${x.leave}</td><td style="text-align:center;border-bottom:1px solid #ddd">${x.rate === null ? '—' : x.rate.toFixed(1) + '%'}</td></tr>`).join('')}</tbody></table></div>`;
+    root.innerHTML = paper;
     if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') window.AndroidBridge.printPage(); else window.print();
   }
-
   /* ---------- Settings ---------- */
   function openSettingsSheet() {
     if (!isAdmin()) return;
